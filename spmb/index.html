@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPMBOnline-SMPN 14 Baubau</title>
+    <title>SPMB SMPN 14 Baubau</title>
+    <!-- Favicon (Ikon Tab Browser) - otomatis terganti oleh Logo Sekolah dari Supabase -->
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase JS Client v2 -->
@@ -1046,6 +1048,9 @@ WITH CHECK (bucket_id = 'spmb-uploads');`;
                 if (config.Ketua_NIP) document.getElementById('set-ketua-nip').value = config.Ketua_NIP;
                 if (config.Dinas_Nama) document.getElementById('set-dinas-nama').value = config.Dinas_Nama;
                 if (config.Sekolah_Alamat) document.getElementById('set-sekolah-alamat').value = config.Sekolah_Alamat;
+                if (config.Logo_Image && config.Logo_Image.trim() !== "") {
+                    applyFavicon(config.Logo_Image);
+                }
 
                 if (config.BG_Image && config.BG_Image.trim() !== "") {
                     if (statusText) statusText.textContent = "Menyiapkan tampilan dashboard...";
@@ -1115,6 +1120,19 @@ WITH CHECK (bucket_id = 'spmb-uploads');`;
             document.querySelectorAll('.auth-visual-fallback').forEach(function(el) {
                 el.style.display = 'none';
             });
+        }
+
+        // Terapkan Logo Sekolah sebagai ikon tab browser (Favicon)
+        function applyFavicon(url) {
+            if (!url || url.trim() === "") return;
+            let link = document.getElementById('dynamic-favicon');
+            if (!link) {
+                link = document.createElement('link');
+                link.id = 'dynamic-favicon';
+                link.rel = 'icon';
+                document.head.appendChild(link);
+            }
+            link.href = url;
         }
 
         // UI Helpers
@@ -2097,12 +2115,21 @@ WITH CHECK (bucket_id = 'spmb-uploads');`;
                 ];
 
                 let newBgUrl = "";
+                let newLogoUrl = "";
                 if (bgBase64) {
                     showNotification("Mengunggah Background Dashboard...");
                     const resBg = await uploadToSupabaseStorage(bgBase64, 'config', 'BG_Dashboard_' + stamp);
                     if (!resBg.success) throw new Error(resBg.message);
                     updates.push({ key: 'BG_Image', value: resBg.url });
                     newBgUrl = resBg.url;
+                }
+
+                if (logoBase64) {
+                    showNotification("Mengunggah Logo Sekolah...");
+                    const resLogo = await uploadToSupabaseStorage(logoBase64, 'config', 'Logo_' + stamp);
+                    if (!resLogo.success) throw new Error(resLogo.message);
+                    updates.push({ key: 'Logo_Image', value: resLogo.url });
+                    newLogoUrl = resLogo.url;
                 }
 
                 if (logoBase64) {
@@ -2125,6 +2152,7 @@ WITH CHECK (bucket_id = 'spmb-uploads');`;
 
                 showNotification("Pengaturan berhasil disimpan!");
                 if (newBgUrl) applyBackground(newBgUrl);
+                if (newLogoUrl) applyFavicon(newLogoUrl);
                 await fetchAppConfig();
 
                 ['b64-set-bg', 'b64-set-logo', 'b64-set-ttd', 'set-bg', 'set-logo', 'set-ttd'].forEach(function(id) {
