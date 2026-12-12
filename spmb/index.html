@@ -1,26 +1,2226 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SPMBonline-SMP Negeri 14 Baubau</title>
-  <style>
-    body, html {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPMBOnline-SMPN 14 Baubau</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- SheetJS untuk Export Excel (.xlsx) langsung di browser -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; transition: all 0.4s ease; margin: 0; padding: 0; }
+
+        .hidden { display: none !important; }
+
+        /* ==================== AUTH / DASHBOARD UTAMA ==================== */
+        /* Mobile Default: Tetap 9:16 */
+        .auth-page {
+            width: 100%;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            background-color: #f3f4f6;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            min-height: 100dvh;
+            aspect-ratio: 9 / 16;
+            margin: 0 auto;
+            background: linear-gradient(to bottom right, #ebf8ff, #ffffff);
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .auth-visual-panel {
+            display: none;
+        }
+
+        .auth-form-panel {
+            flex: 1;
+            padding: 8rem 2rem 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .desktop-auth-header {
+            display: none;
+        }
+
+        /* Komputer Desktop: Proporsional (Split-Card Landscape) */
+        @media (min-width: 768px) {
+            .auth-page {
+                min-height: 100vh;
+                align-items: center;
+                padding: 24px;
+                background: linear-gradient(135deg, #dbeafe 0%, #f1f5f9 50%, #e2e8f0 100%);
+            }
+
+            .auth-card {
+                width: 100%;
+                max-width: 820px;
+                height: min(600px, 88vh);
+                min-height: 500px;
+                aspect-ratio: auto;
+                border-radius: 24px;
+                overflow: hidden;
+                flex-direction: row;
+                background: #ffffff !important;
+                background-image: none !important;
+                box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22);
+                border: 1px solid rgba(255, 255, 255, 0.9);
+            }
+
+            .auth-visual-panel {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                height: 100%;
+                aspect-ratio: 9 / 16;
+                flex-shrink: 0;
+                background: linear-gradient(160deg, #1d4ed8 0%, #1e3a8a 60%, #172554 100%);
+                background-size: 100% 100%;
+                background-position: center;
+                background-repeat: no-repeat;
+                position: relative;
+                padding: 1.5rem;
+            }
+
+            .auth-form-panel {
+                flex: 1;
+                padding: 2.5rem 2.75rem;
+                background: #ffffff;
+                overflow-y: auto;
+            }
+
+            .desktop-auth-header {
+                display: block;
+                margin-bottom: 1.5rem;
+            }
+        }
+
+        /* ==================== FORM PENDAFTARAN ==================== */
+        .mobile-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .mobile-container {
+                max-width: 600px;
+                min-height: auto;
+                margin: 28px auto;
+                border-radius: 18px;
+                overflow: hidden;
+                box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.15);
+            }
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ==================== SYSTEM LOADER ==================== */
+        #system-loader {
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #system-loader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <!-- SYSTEM LOADING OVERLAY -->
+    <div id="system-loader" class="fixed inset-0 z-[9999] bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex flex-col items-center justify-center p-6">
+        <div class="bg-white/90 backdrop-blur-md px-8 py-7 rounded-2xl shadow-xl border border-blue-100 flex flex-col items-center max-w-xs w-full text-center">
+            <div class="relative w-14 h-14 mb-4">
+                <div class="absolute inset-0 rounded-full border-4 border-blue-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-blue-600 border-t-transparent animate-spin"></div>
+            </div>
+            <h2 class="text-base font-bold text-gray-800 tracking-tight">SPMB SMPN 14 Baubau</h2>
+            <p id="loader-status-text" class="text-xs text-gray-500 mt-1.5 font-medium">Menghubungkan ke Supabase...</p>
+        </div>
+    </div>
+
+    <!-- BANNER PERINGATAN JIKA SUPABASE BELUM DIKONFIGURASI -->
+    <div id="supabase-setup-banner" class="hidden fixed bottom-4 right-4 z-[999] max-w-sm bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-xl shadow-lg flex items-start gap-3">
+        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        <div class="text-xs">
+            <p class="font-bold">Supabase Belum Terhubung</p>
+            <p class="mt-0.5 text-amber-800">Isi <code class="bg-amber-100 px-1 rounded">SUPABASE_URL</code> dan <code class="bg-amber-100 px-1 rounded">SUPABASE_ANON_KEY</code> di dalam kode agar database aktif.</p>
+            <button type="button" onclick="openSetupModal()" class="mt-2 px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">Lihat Skrip SQL &amp; Panduan</button>
+        </div>
+        <button type="button" onclick="document.getElementById('supabase-setup-banner').classList.add('hidden')" class="text-amber-500 hover:text-amber-800 font-bold">&times;</button>
+    </div>
+
+    <!-- MODAL PANDUAN SETUP SUPABASE & SQL -->
+    <div id="setup-modal" class="fixed inset-0 bg-black/60 z-[1000] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gray-900 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold">Panduan Setup Database Supabase</h3>
+                    <p class="text-xs text-gray-300">Salin &amp; jalankan SQL di bawah ini pada menu SQL Editor Supabase Anda</p>
+                </div>
+                <button type="button" onclick="closeSetupModal()" class="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-sm text-gray-700">
+                <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm">
+                    <li>Buat project baru di <strong>supabase.com</strong>.</li>
+                    <li>Buka menu <strong>SQL Editor</strong> &rarr; klik <strong>New Query</strong> &rarr; tempel skrip SQL di bawah &rarr; klik <strong>Run</strong>.</li>
+                    <li>Buka <strong>Project Settings &rarr; API</strong>, salin <strong>Project URL</strong> dan <strong>anon public key</strong>.</li>
+                    <li>Tempel keduanya pada variabel <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono text-blue-700">SUPABASE_URL</code> dan <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono text-blue-700">SUPABASE_ANON_KEY</code> di bagian atas tag <code>&lt;script&gt;</code> file ini.</li>
+                </ol>
+                <div class="relative">
+                    <button type="button" onclick="copySetupSql()" class="absolute top-2 right-2 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow cursor-pointer">Salin SQL</button>
+                    <pre id="setup-sql-code" class="bg-gray-900 text-green-300 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed"></pre>
+                </div>
+            </div>
+            <div class="px-6 py-3 bg-gray-50 border-t flex justify-end">
+                <button type="button" onclick="closeSetupModal()" class="px-5 py-2 bg-gray-800 hover:bg-black text-white text-sm font-semibold rounded-lg cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION MODAL -->
+    <div id="notification" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3">
+            <span id="notif-message">Pesan notifikasi</span>
+            <button type="button" onclick="closeNotification()" class="text-gray-300 hover:text-white focus:outline-none">&times;</button>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRM MODAL -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-xl p-6 max-w-sm w-full shadow-2xl transform scale-100">
+            <h3 class="text-xl font-bold text-gray-900 mb-2" id="confirm-title">Konfirmasi</h3>
+            <p class="text-sm text-gray-600 mb-6" id="confirm-message">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeConfirm()" class="px-5 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer focus:outline-none">Kembali</button>
+                <button type="button" id="confirm-btn-yes" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors cursor-pointer focus:outline-none">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL UBAH PASSWORD (KHUSUS ADMIN) -->
+    <div id="password-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-xl p-6 max-w-sm w-full shadow-2xl transform scale-100">
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Ubah Password Pendaftar</h3>
+            <p class="text-sm text-gray-600 mb-4">Ubah password untuk akun: <br><strong id="cp-email-label" class="text-blue-600"></strong></p>
+            <input type="hidden" id="cp-email-target">
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Password Baru</label>
+                <input type="text" id="cp-new-password" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 focus:bg-white" placeholder="Masukkan password baru">
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closePasswordModal()" class="px-5 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer focus:outline-none">Batal</button>
+                <button type="button" onclick="submitChangePassword()" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors cursor-pointer focus:outline-none">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app">
+
+        <!-- 1. LOGIN SCREEN (DASHBOARD UTAMA) -->
+        <div id="view-login" class="auth-page">
+            <div class="auth-card">
+                <div class="auth-visual-panel">
+                    <div class="auth-visual-fallback flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-4 border border-white/25 shadow-lg">
+                            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path></svg>
+                        </div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">SPMB ONLINE</h1>
+                        <p class="text-sm text-blue-100 font-semibold mt-1">SMP NEGERI 14 BAUBAU</p>
+                        <p class="text-xs text-blue-200/90 mt-4 leading-relaxed max-w-[240px]">Sistem Penerimaan Murid Baru secara cepat, mudah, dan terintegrasi.</p>
+                    </div>
+                </div>
+                <div class="auth-form-panel">
+                    <div class="desktop-auth-header">
+                        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2">Portal Pendaftar</span>
+                        <h2 class="text-2xl font-extrabold text-gray-900">Selamat Datang</h2>
+                        <p class="text-sm text-gray-500 mt-1">Masuk menggunakan akun SPMB Anda.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-700 mb-1 font-bold label-input">Email</label>
+                            <input type="email" id="login-email" class="w-full border-b-2 border-gray-300 py-2 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="email@gmail.com">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-sm text-gray-700 font-bold label-input">Password</label>
+                                <button type="button" onclick="switchView('view-forgot-password')" class="text-xs text-blue-700 hover:text-blue-900 font-bold focus:outline-none transition-colors cursor-pointer">Lupa Password?</button>
+                            </div>
+                            <div class="relative">
+                                <input type="password" id="login-password" class="w-full border-b-2 border-gray-300 py-2 pr-10 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="••••••••">
+                                <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 hover:text-blue-600 focus:outline-none cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 space-y-3">
+                        <button type="button" onclick="handleLogin()" id="btn-login" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition-all cursor-pointer focus:outline-none">Log in</button>
+                        <div class="text-center text-gray-500 text-sm py-1 lbl-or">or</div>
+                        <button type="button" onclick="switchView('view-register')" class="w-full border-2 border-blue-300 text-blue-700 font-bold py-3 rounded-xl hover:bg-blue-50 transition-all btn-outline cursor-pointer focus:outline-none">Registrasi Pendaftar</button>
+                    </div>
+
+                    <div class="mt-6 pt-5 border-t border-gray-200/80 text-center relative z-20">
+                        <button type="button" onclick="switchView('view-admin-login')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white/85 hover:bg-blue-50 text-gray-600 hover:text-blue-700 border border-gray-200/90 hover:border-blue-200 text-xs font-semibold tracking-wide shadow-sm backdrop-blur-sm transition-all cursor-pointer focus:outline-none">
+                            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            <span>Masuk sebagai Administrator</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1.5 ADMIN LOGIN SCREEN -->
+        <div id="view-admin-login" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-blue-900 hidden relative">
+            <button type="button" onclick="switchView('view-login')" class="absolute top-6 left-6 bg-white/10 hover:bg-white/20 text-white w-10 h-10 rounded-full flex items-center justify-center z-20 text-xl transition-all backdrop-blur-sm cursor-pointer focus:outline-none">&larr;</button>
+            <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md mx-4 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Portal Admin</h1>
+                <p class="text-gray-500 mb-8 font-medium">SPMB SMPN 14 Baubau</p>
+
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Email Admin</label>
+                        <input type="email" id="admin-login-email" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all" placeholder="admin@spmb.com">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" id="admin-login-password" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 pr-11 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all" placeholder="••••••••">
+                            <button type="button" onclick="togglePasswordVisibility('admin-login-password', this)" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-blue-600 focus:outline-none cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <button type="button" onclick="handleAdminLogin()" id="btn-admin-login" class="w-full bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold py-3.5 rounded-xl shadow-lg transform hover:-translate-y-0.5 transition-all cursor-pointer focus:outline-none">Masuk Dashboard</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. REGISTER SCREEN -->
+        <div id="view-register" class="auth-page hidden">
+            <div class="auth-card">
+                <div class="auth-visual-panel">
+                    <div class="auth-visual-fallback flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-4 border border-white/25 shadow-lg">
+                            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                        </div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">REGISTRASI AKUN</h1>
+                        <p class="text-sm text-blue-100 font-semibold mt-1">SMP NEGERI 14 BAUBAU</p>
+                        <p class="text-xs text-blue-200/90 mt-4 leading-relaxed max-w-[240px]">Buat akun terlebih dahulu untuk mengisi formulir dan memantau verifikasi berkas.</p>
+                    </div>
+                </div>
+                <div class="auth-form-panel">
+                    <button type="button" onclick="switchView('view-login')" class="absolute top-6 left-6 bg-gray-100/80 md:bg-gray-100 hover:bg-gray-200 text-gray-900 w-10 h-10 rounded-full flex items-center justify-center z-20 text-xl transition-all backdrop-blur-sm cursor-pointer focus:outline-none">&larr;</button>
+
+                    <div class="desktop-auth-header pt-8">
+                        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2">Pendaftar Baru</span>
+                        <h2 class="text-2xl font-extrabold text-gray-900">Buat Akun SPMB</h2>
+                        <p class="text-sm text-gray-500 mt-1">Gunakan email aktif untuk pendaftaran.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-700 mb-1 font-bold label-input">Email Baru</label>
+                            <input type="email" id="reg-email" class="w-full border-b-2 border-gray-300 py-2 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="email@gmail.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 mb-1 font-bold label-input">Password Baru</label>
+                            <div class="relative">
+                                <input type="password" id="reg-password" class="w-full border-b-2 border-gray-300 py-2 pr-10 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="••••••••">
+                                <button type="button" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 hover:text-blue-600 focus:outline-none cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 space-y-3 relative z-20">
+                        <button type="button" onclick="handleRegister()" id="btn-register" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition-all cursor-pointer focus:outline-none">Sign Up</button>
+                        <div class="text-center text-gray-500 text-sm py-1 lbl-or">Sudah punya akun?</div>
+                        <button type="button" onclick="switchView('view-login')" class="w-full border-2 border-blue-300 text-blue-700 font-bold py-3 rounded-xl hover:bg-blue-50 transition-all btn-outline cursor-pointer focus:outline-none">Log in</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2.5 FORGOT PASSWORD SCREEN -->
+        <div id="view-forgot-password" class="auth-page hidden">
+            <div class="auth-card">
+                <div class="auth-visual-panel">
+                    <div class="auth-visual-fallback flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-4 border border-white/25 shadow-lg">
+                            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                        </div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">PEMULIHAN AKUN</h1>
+                        <p class="text-sm text-blue-100 font-semibold mt-1">SMP NEGERI 14 BAUBAU</p>
+                        <p class="text-xs text-blue-200/90 mt-4 leading-relaxed max-w-[240px]">Cek status akun Anda atau hubungi Panitia SPMB untuk reset password.</p>
+                    </div>
+                </div>
+                <div class="auth-form-panel">
+                    <button type="button" onclick="switchView('view-login')" class="absolute top-6 left-6 bg-gray-100/80 md:bg-gray-100 hover:bg-gray-200 text-gray-900 w-10 h-10 rounded-full flex items-center justify-center z-20 text-xl transition-all backdrop-blur-sm cursor-pointer focus:outline-none">&larr;</button>
+
+                    <div class="mb-6 text-center md:text-left">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Lupa Password</h2>
+                        <p class="text-sm text-gray-600 font-medium">Masukkan email terdaftar Anda untuk memeriksa status akun dan panduan reset.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-800 mb-1 font-bold label-input">Email Terdaftar</label>
+                            <input type="email" id="forgot-email" class="w-full border-b-2 border-gray-300 py-2 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="email@gmail.com">
+                        </div>
+                    </div>
+
+                    <div class="mt-8 space-y-3 pb-4 relative z-20">
+                        <button type="button" onclick="handleForgotPassword()" id="btn-forgot" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all cursor-pointer focus:outline-none">Cek Akun &amp; Pulihkan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. FORM PENDAFTARAN SCREEN -->
+        <div id="view-form" class="mobile-container hidden">
+            <div class="bg-blue-600 p-4 shadow-md flex justify-between items-center text-white sticky top-0 z-20">
+                <h2 class="font-bold text-lg">Form Pendaftaran</h2>
+                <button type="button" onclick="logout()" class="text-sm border border-white/50 px-3 py-1 rounded hover:bg-white/20 cursor-pointer focus:outline-none">Logout</button>
+            </div>
+
+            <div class="p-6 pb-20 form-area" style="background: white;">
+
+                <div id="form-loading" class="text-center py-12 hidden">
+                    <div class="animate-spin rounded-full h-10 w-10 border-t-4 border-b-4 border-blue-600 mx-auto mb-3"></div>
+                    <p class="text-gray-500 text-sm font-medium animate-pulse">Memeriksa status pendaftaran...</p>
+                </div>
+
+                <!-- PANEL STATUS BERKAS -->
+                <div id="status-submitted" class="hidden bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center mb-6 shadow-sm">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm" id="icon-status-box">
+                        <svg class="w-8 h-8 text-yellow-500" id="icon-status" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-yellow-800 mb-1" id="lbl-status-title">Berkas Dalam Proses Verifikasi</h3>
+                    <p class="text-sm text-gray-600 mb-4">No. Registrasi: <strong id="lbl-noreg-success" class="text-gray-900">-</strong></p>
+                    <p id="lbl-status-desc" class="text-sm font-medium text-yellow-700 mb-4 bg-yellow-100 p-3 rounded-lg border border-yellow-200">Mohon menunggu Admin menyetujui pendaftaran Anda. Bukti Pendaftaran dapat diunduh setelah status disetujui.</p>
+
+                    <button type="button" id="btn-download-pdf" onclick="printMyBuktiPDF()" class="hidden w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-md text-center transition-colors cursor-pointer">Lihat / Cetak Bukti PDF</button>
+                </div>
+
+                <!-- FORM ISIAN PENDAFTARAN -->
+                <form id="form-pendaftaran" onsubmit="event.preventDefault(); submitForm();" class="space-y-5 hidden">
+                    <div class="bg-blue-50 text-blue-800 p-3 rounded-lg text-sm mb-4 border border-blue-100 flex items-center gap-2">
+                        <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                        <span>Email Pendaftar: <strong id="lbl-user-email"></strong></span>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1 label-input">Nama Lengkap</label>
+                        <input type="text" id="form-nama" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 focus:bg-white">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1 label-input">NISN (10 Digit)</label>
+                            <input type="text" id="form-nisn" minlength="10" maxlength="10" pattern="[0-9]{10}" oninput="validateInput(this, 10, 'err-nisn')" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 focus:bg-white transition-colors" placeholder="Contoh: 1234567890">
+                            <p id="err-nisn" class="text-xs text-red-500 mt-1 hidden font-medium">NISN harus 10 digit angka!</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1 label-input">NIK (16 Digit)</label>
+                            <input type="text" id="form-nik" minlength="16" maxlength="16" pattern="[0-9]{16}" oninput="validateInput(this, 16, 'err-nik')" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 focus:bg-white transition-colors" placeholder="Contoh: 7471234567890001">
+                            <p id="err-nik" class="text-xs text-red-500 mt-1 hidden font-medium">NIK harus 16 digit angka!</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1 label-input">No. HP / WA Aktif</label>
+                        <input type="text" id="form-nohp" minlength="10" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 focus:bg-white" placeholder="Contoh: 081234567890">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1 label-input">Asal Sekolah</label>
+                        <input type="text" id="form-asal" required class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1 label-input">Jalur Pendaftaran</label>
+                        <select id="form-jalur" required onchange="toggleUploadKhusus()" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 focus:bg-white cursor-pointer">
+                            <option value="">-- Pilih Jalur --</option>
+                            <option value="Reguler">Reguler</option>
+                            <option value="Prestasi">Prestasi</option>
+                            <option value="Afirmasi">Afirmasi</option>
+                            <option value="Mutasi">Mutasi</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1 label-input">Alamat Lengkap</label>
+                        <textarea id="form-alamat" required rows="3" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 focus:bg-white"></textarea>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-4">
+                        <h3 class="font-bold text-gray-800 mb-1">Upload Dokumen (Max 2MB)</h3>
+                        <p class="text-xs text-gray-500 mb-3">Foto akan dikompres otomatis agar proses pengiriman ke Supabase jauh lebih cepat.</p>
+
+                        <div class="space-y-4">
+                            <!-- Foto -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1 label-input">Pas Foto Calon Pendaftar</label>
+                                <input type="file" id="file-foto" accept="image/*" required onchange="previewFile(this, 'preview-foto', 'b64-foto', 600, 0.8)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                                <div class="file-preview mt-1" id="preview-foto"></div>
+                                <input type="hidden" id="b64-foto">
+                            </div>
+
+                            <!-- Ijazah -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1 label-input">Ijazah / SKL</label>
+                                <input type="file" id="file-ijazah" accept="image/*,.pdf" required onchange="previewFile(this, 'preview-ijazah', 'b64-ijazah', 1200, 0.72)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                                <div class="file-preview text-sm text-gray-500 mt-1" id="preview-ijazah"></div>
+                                <input type="hidden" id="b64-ijazah">
+                            </div>
+
+                            <!-- KK -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1 label-input">Kartu Keluarga (KK)</label>
+                                <input type="file" id="file-kk" accept="image/*,.pdf" required onchange="previewFile(this, 'preview-kk', 'b64-kk', 1200, 0.72)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                                <div class="file-preview text-sm text-gray-500 mt-1" id="preview-kk"></div>
+                                <input type="hidden" id="b64-kk">
+                            </div>
+
+                            <!-- Dokumen Khusus -->
+                            <div id="upload-khusus" class="hidden p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                                <label class="block text-sm font-medium text-gray-700 mb-1 label-input">Sertifikat/Dokumen Pendukung <span class="text-red-500">*</span></label>
+                                <p class="text-xs text-yellow-700 mb-2">Wajib untuk jalur Prestasi/Afirmasi/Mutasi.</p>
+                                <input type="file" id="file-khusus" accept="image/*,.pdf" onchange="previewFile(this, 'preview-khusus', 'b64-khusus', 1200, 0.72)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-100 file:text-yellow-700 hover:file:bg-yellow-200 cursor-pointer">
+                                <div class="file-preview text-sm text-gray-500 mt-1" id="preview-khusus"></div>
+                                <input type="hidden" id="b64-khusus">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-submit" class="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 cursor-pointer focus:outline-none">
+                        <span>Kirim Pendaftaran</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 4. ADMIN DASHBOARD -->
+        <div id="view-admin" class="hidden min-h-screen bg-gray-50">
+            <nav class="bg-white shadow-sm px-6 py-4 flex justify-between items-center">
+                <h1 class="text-xl font-bold text-blue-800">Admin Dashboard SPMB</h1>
+                <button type="button" onclick="logout()" class="text-red-600 hover:text-red-800 font-medium bg-red-50 px-4 py-1.5 rounded-lg cursor-pointer focus:outline-none">Logout</button>
+            </nav>
+            <div class="admin-container">
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <!-- Panel Total -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500 font-medium mb-1">Total Pendaftar</p>
+                            <h3 class="text-3xl font-bold text-blue-700" id="total-pendaftar">0</h3>
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-full text-blue-600">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- Panel Rincian Jalur -->
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-center">
+                        <p class="text-xs text-gray-500 font-medium mb-2 uppercase tracking-wider">Rincian Per Jalur</p>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div class="flex justify-between items-center bg-gray-50 px-2 py-1 rounded">
+                                <span class="text-gray-600">Reguler</span>
+                                <span class="font-bold text-blue-700" id="count-reguler">-</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-50 px-2 py-1 rounded">
+                                <span class="text-gray-600">Prestasi</span>
+                                <span class="font-bold text-blue-700" id="count-prestasi">-</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-50 px-2 py-1 rounded">
+                                <span class="text-gray-600">Afirmasi</span>
+                                <span class="font-bold text-blue-700" id="count-afirmasi">-</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-50 px-2 py-1 rounded">
+                                <span class="text-gray-600">Mutasi</span>
+                                <span class="font-bold text-blue-700" id="count-mutasi">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Export Excel -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500 font-medium mb-1">Rekap Data Pendaftar</p>
+                            <p class="text-xs text-gray-400">Unduh tabel ke format Excel (.xlsx)</p>
+                        </div>
+                        <button type="button" onclick="downloadExcel()" class="px-5 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-semibold shadow-sm transition-colors flex items-center gap-2 cursor-pointer focus:outline-none">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            Cetak Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TABEL DATA PENDAFTAR DENGAN PAGINASI -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+                    <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-gray-50">
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-800">Data Pendaftar &amp; Verifikasi</h2>
+                            <p class="text-sm text-gray-500">Periksa dokumen, Setujui, atau Batalkan (hapus) pendaftar.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="page-size-select" onchange="changePageSize(this.value)" class="px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium shadow-sm focus:outline-none focus:border-blue-500 cursor-pointer">
+                                <option value="10">10 per halaman</option>
+                                <option value="all">Tampilkan Semua</option>
+                            </select>
+                            <button type="button" onclick="loadApplicants()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium shadow-sm transition-colors cursor-pointer focus:outline-none">Refresh Data</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-gray-600">
+                            <thead class="bg-white border-b border-gray-200 text-gray-700 uppercase">
+                                <tr>
+                                    <th class="px-6 py-4 font-semibold">No. Reg</th>
+                                    <th class="px-6 py-4 font-semibold">Nama Lengkap</th>
+                                    <th class="px-6 py-4 font-semibold">Info Siswa</th>
+                                    <th class="px-6 py-4 font-semibold">Jalur</th>
+                                    <th class="px-6 py-4 font-semibold">Berkas</th>
+                                    <th class="px-6 py-4 font-semibold text-center">Status / Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-pendaftar" class="divide-y divide-gray-100">
+                                <tr><td colspan="6" class="px-6 py-8 text-center text-gray-400">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- BAR NAVIGASI PAGINASI -->
+                    <div id="pagination-bar" class="hidden px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <div id="pagination-info" class="text-sm text-gray-600 font-medium"></div>
+                        <div id="pagination-controls" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- PANEL MANAJEMEN AKUN PENDAFTAR (COLLAPSIBLE) -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors" onclick="togglePanel('panel-akun-pendaftar')">
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                                Manajemen Akun Pendaftar
+                                <svg id="icon-panel-akun-pendaftar" class="w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </h2>
+                            <p class="text-sm text-gray-500 mt-1">Klik untuk melihat atau menyembunyikan username &amp; password pendaftar.</p>
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); loadApplicantAccounts(); togglePanel('panel-akun-pendaftar', true);" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium shadow-sm transition-colors cursor-pointer focus:outline-none">Refresh Akun</button>
+                    </div>
+
+                    <div id="panel-akun-pendaftar" class="overflow-x-auto hidden">
+                        <table class="w-full text-left text-sm text-gray-600">
+                            <thead class="bg-white border-b border-gray-200 text-gray-700 uppercase">
+                                <tr>
+                                    <th class="px-6 py-4 font-semibold">Nama Pendaftar</th>
+                                    <th class="px-6 py-4 font-semibold">Email (Username)</th>
+                                    <th class="px-6 py-4 font-semibold">Password Saat Ini</th>
+                                    <th class="px-6 py-4 font-semibold text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-akun-pendaftar" class="divide-y divide-gray-100">
+                                <tr><td colspan="4" class="px-6 py-8 text-center text-gray-400">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 5. SUPER ADMIN DASHBOARD -->
+        <div id="view-superadmin" class="hidden min-h-screen bg-gray-50">
+            <nav class="bg-gray-900 text-white shadow-sm px-6 py-4 flex justify-between items-center">
+                <h1 class="text-xl font-bold">Super Admin Panel</h1>
+                <button type="button" onclick="logout()" class="text-white hover:text-red-400 border border-gray-600 px-4 py-1.5 rounded-lg transition-colors text-sm font-medium cursor-pointer focus:outline-none">Logout</button>
+            </nav>
+
+            <div class="admin-container grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+
+                <!-- KIRI: Pengaturan Tema & Form Tambah Admin -->
+                <div class="col-span-1 space-y-6">
+
+                    <!-- PANEL PENGATURAN TAMPILAN -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Pengaturan Tampilan &amp; Cetak PDF</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Nama Sekolah (Header PDF)</label>
+                                <input type="text" id="set-header" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="SMP NEGERI 14 BAUBAU">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Nama Dinas (Header PDF)</label>
+                                <input type="text" id="set-dinas-nama" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="DINAS PENDIDIKAN DAN KEBUDAYAAN KOTA BAUBAU">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Alamat Sekolah (Header PDF)</label>
+                                <input type="text" id="set-sekolah-alamat" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="Jl. Betoambari No. 1, Kota Baubau, Sulawesi Tenggara">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Instansi/Panitia (Footer PDF)</label>
+                                <input type="text" id="set-footer" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="Panitia SPMB">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Nama Ketua Panitia SPMB</label>
+                                <input type="text" id="set-ketua-nama" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="Masukkan Nama Ketua">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">NIP Ketua Panitia SPMB</label>
+                                <input type="text" id="set-ketua-nip" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="Masukkan NIP (Bila ada)">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Upload Tanda Tangan (Untuk PDF)</label>
+                                <input type="file" id="set-ttd" accept="image/*" onchange="previewFile(this, 'preview-set-ttd', 'b64-set-ttd', 600, 0.85)" class="block w-full text-xs text-gray-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 mb-2 cursor-pointer">
+                                <div class="file-preview" id="preview-set-ttd"></div>
+                                <input type="hidden" id="b64-set-ttd">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Upload Logo Sekolah</label>
+                                <input type="file" id="set-logo" accept="image/*" onchange="previewFile(this, 'preview-set-logo', 'b64-set-logo', 600, 0.85)" class="block w-full text-xs text-gray-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 mb-2 cursor-pointer">
+                                <div class="file-preview" id="preview-set-logo"></div>
+                                <input type="hidden" id="b64-set-logo">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Background Dashboard (Login)</label>
+                                <input type="file" id="set-bg" accept="image/*" onchange="previewFile(this, 'preview-set-bg', 'b64-set-bg', 1080, 0.82)" class="block w-full text-xs text-gray-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 mb-2 cursor-pointer">
+                                <div class="file-preview" id="preview-set-bg"></div>
+                                <input type="hidden" id="b64-set-bg">
+                            </div>
+                            <button type="button" onclick="handleSaveConfig(this)" class="w-full bg-blue-600 text-white rounded-lg py-2.5 text-sm font-bold hover:bg-blue-700 transition-colors shadow-sm cursor-pointer focus:outline-none">Simpan Pengaturan</button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL TAMBAH ADMIN -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Tambah Admin Baru</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Email Admin</label>
+                                <input type="email" id="new-admin-email" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1 font-medium">Password</label>
+                                <input type="text" id="new-admin-password" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900">
+                            </div>
+                            <button type="button" onclick="handleAddAdmin()" class="w-full bg-gray-900 text-white rounded-lg py-3 font-bold hover:bg-black transition-colors shadow-md cursor-pointer focus:outline-none">Tambahkan Akun</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- KANAN: Tabel Admin Aktif -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 col-span-1 md:col-span-2 overflow-hidden h-fit">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                        <h2 class="text-lg font-semibold text-gray-800">Daftar Admin Aktif</h2>
+                        <button type="button" onclick="loadAdmins()" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium shadow-sm cursor-pointer focus:outline-none">Refresh Daftar</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-gray-600">
+                            <thead class="bg-white border-b border-gray-200 text-gray-700 uppercase">
+                                <tr>
+                                    <th class="px-6 py-4 font-semibold">Email</th>
+                                    <th class="px-6 py-4 font-semibold">Password</th>
+                                    <th class="px-6 py-4 font-semibold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-admin" class="divide-y divide-gray-100">
+                                <tr><td colspan="3" class="px-6 py-8 text-center text-gray-400">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =====================================================================
+        // KONFIGURASI SUPABASE (GANTI DENGAN KREDENSIAL PROJECT SUPABASE ANDA)
+        // =====================================================================
+        const SUPABASE_URL = "https://iolncbdunchetbrtuyck.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_PEpuXaLgHreUJGffG0KsTA_OAQqwsC9";
+        const STORAGE_BUCKET = "spmb-uploads";
+
+        let sb = null;
+        let isSupabaseConfigured = false;
+        let appConfigCache = {};
+        let currentUserEmail = "";
+        let currentApplicantRecord = null;
+        let allApplicantsData = [];
+        let currentPage = 1;
+        let pageSize = 10;
+        let loaderHidden = false;
+
+        // Skrip SQL Setup untuk ditampilkan di Modal Panduan
+        const SETUP_SQL_SCRIPT = `-- 1. Tabel Users (Pendaftar, Admin, SuperAdmin)
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'Applicant',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Akun SuperAdmin Default
+INSERT INTO users (email, password, role)
+VALUES ('superadmin@spmb.com', 'super123', 'SuperAdmin')
+ON CONFLICT (email) DO NOTHING;
+
+-- 2. Tabel Pendaftar
+CREATE TABLE IF NOT EXISTS pendaftar (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    no_registrasi TEXT UNIQUE NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    email TEXT NOT NULL,
+    nama_lengkap TEXT NOT NULL,
+    nisn TEXT NOT NULL,
+    asal_sekolah TEXT NOT NULL,
+    nik TEXT UNIQUE NOT NULL,
+    no_hp TEXT NOT NULL,
+    jalur TEXT NOT NULL,
+    alamat TEXT NOT NULL,
+    link_foto TEXT DEFAULT '',
+    link_ijazah TEXT DEFAULT '',
+    link_kk TEXT DEFAULT '',
+    link_dokumen_khusus TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'Menunggu Verifikasi'
+);
+
+-- 3. Tabel Settings (Pengaturan Tampilan, Kop PDF & Sequence No Registrasi)
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT DEFAULT ''
+);
+
+INSERT INTO settings (key, value) VALUES
+    ('PDF_Header', 'SMP NEGERI 14 BAUBAU'),
+    ('Dinas_Nama', 'DINAS PENDIDIKAN DAN KEBUDAYAAN KOTA BAUBAU'),
+    ('Sekolah_Alamat', 'Jl. Betoambari No. 1, Kota Baubau, Sulawesi Tenggara'),
+    ('PDF_Footer', 'Panitia SPMB'),
+    ('BG_Image', ''),
+    ('Logo_Image', ''),
+    ('Ketua_Nama', 'Panitia SPMB'),
+    ('Ketua_NIP', '-'),
+    ('TTD_Image', '')
+ON CONFLICT (key) DO NOTHING;
+
+-- 4. Fungsi Atomik Pembuat Nomor Registrasi Unik (Tidak Mengulang Meski Dihapus)
+CREATE OR REPLACE FUNCTION generate_no_reg()
+RETURNS TEXT
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    curr_year TEXT := to_char(CURRENT_DATE, 'YYYY');
+    seq_key TEXT := 'LAST_REG_SEQ_' || curr_year;
+    last_seq INT := 0;
+    next_seq INT;
+    new_no_reg TEXT;
+BEGIN
+    SELECT COALESCE(NULLIF(value, ''), '0')::INT INTO last_seq
+    FROM settings WHERE key = seq_key;
+
+    IF NOT FOUND THEN
+        last_seq := 0;
+    END IF;
+
+    next_seq := last_seq + 1;
+    new_no_reg := 'SPMB-' || curr_year || '-' || lpad(next_seq::TEXT, 4, '0');
+
+    WHILE EXISTS (SELECT 1 FROM pendaftar WHERE no_registrasi = new_no_reg) LOOP
+        next_seq := next_seq + 1;
+        new_no_reg := 'SPMB-' || curr_year || '-' || lpad(next_seq::TEXT, 4, '0');
+    END LOOP;
+
+    INSERT INTO settings (key, value) VALUES (seq_key, next_seq::TEXT)
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+
+    RETURN new_no_reg;
+END;
+$$;
+
+-- 5. Nonaktifkan RLS sementara agar aplikasi web langsung bisa mengakses tabel
+ALTER TABLE users DISABLE ROW LEVEL SECURITY;
+ALTER TABLE pendaftar DISABLE ROW LEVEL SECURITY;
+ALTER TABLE settings DISABLE ROW LEVEL SECURITY;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON TABLE users, pendaftar, settings TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
+-- 6. Buat Storage Bucket Publik untuk Berkas Pendaftar & Gambar Konfigurasi
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('spmb-uploads', 'spmb-uploads', true)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public Access SPMB Uploads" ON storage.objects;
+CREATE POLICY "Public Access SPMB Uploads"
+ON storage.objects FOR ALL
+TO public
+USING (bucket_id = 'spmb-uploads')
+WITH CHECK (bucket_id = 'spmb-uploads');`;
+
+        // Inisialisasi Klien Supabase
+        function initSupabase() {
+            if (
+                SUPABASE_URL &&
+                SUPABASE_ANON_KEY &&
+                !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
+                !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON") &&
+                typeof window.supabase !== "undefined"
+            ) {
+                sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                    auth: {
+                        persistSession: false,
+                        autoRefreshToken: false
+                    }
+                });
+                isSupabaseConfigured = true;
+            } else {
+                isSupabaseConfigured = false;
+            }
+        }
+
+        function ensureConnected() {
+            if (!isSupabaseConfigured || !sb) {
+                showNotification("Supabase belum dikonfigurasi! Isi SUPABASE_URL & SUPABASE_ANON_KEY terlebih dahulu.", true);
+                document.getElementById('supabase-setup-banner').classList.remove('hidden');
+                return false;
+            }
+            return true;
+        }
+
+        function openSetupModal() {
+            document.getElementById('setup-sql-code').textContent = SETUP_SQL_SCRIPT;
+            document.getElementById('setup-modal').classList.remove('hidden');
+        }
+
+        function closeSetupModal() {
+            document.getElementById('setup-modal').classList.add('hidden');
+        }
+
+        function copySetupSql() {
+            navigator.clipboard.writeText(SETUP_SQL_SCRIPT).then(function() {
+                showNotification("Skrip SQL berhasil disalin!");
+            }).catch(function() {
+                showNotification("Gagal menyalin otomatis. Silakan blok dan salin manual.", true);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function hideSystemLoader() {
+            if (loaderHidden) return;
+            loaderHidden = true;
+            const loader = document.getElementById('system-loader');
+            if (loader) {
+                loader.classList.add('fade-out');
+                setTimeout(function() {
+                    loader.style.display = 'none';
+                }, 460);
+            }
+        }
+
+        // Helper konversi DataURL (base64) ke Blob untuk diunggah ke Supabase Storage
+        function dataURLToBlob(dataURL) {
+            const parts = dataURL.split(',');
+            const mimeMatch = parts[0].match(/:(.*?);/);
+            const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+            const byteString = atob(parts[1]);
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+                ia[i] = byteString.charCodeAt(i);
+            }
+            return { blob: new Blob([ab], { type: mime }), mime: mime };
+        }
+
+        function getExtensionFromMime(mime) {
+            if (mime === 'image/png') return 'png';
+            if (mime === 'image/webp') return 'webp';
+            if (mime === 'application/pdf') return 'pdf';
+            return 'jpg';
+        }
+
+        // Upload satu file ke Supabase Storage Bucket
+        async function uploadToSupabaseStorage(base64Data, folderPath, baseName) {
+            if (!base64Data) return { success: true, url: "" };
+            try {
+                const { blob, mime } = dataURLToBlob(base64Data);
+                const ext = getExtensionFromMime(mime);
+                const filePath = `${folderPath}/${baseName}.${ext}`;
+
+                const { error } = await sb.storage
+                    .from(STORAGE_BUCKET)
+                    .upload(filePath, blob, { contentType: mime, upsert: true });
+
+                if (error) throw error;
+
+                const { data: pubData } = sb.storage
+                    .from(STORAGE_BUCKET)
+                    .getPublicUrl(filePath);
+
+                return { success: true, url: pubData.publicUrl };
+            } catch (err) {
+                return { success: false, message: "Gagal upload " + baseName + ": " + (err.message || err) };
+            }
+        }
+
+        // Ambil konfigurasi aplikasi dari tabel `settings`
+        async function fetchAppConfig() {
+            if (!isSupabaseConfigured || !sb) return {};
+            const { data, error } = await sb.from('settings').select('key, value');
+            if (error || !data) return {};
+            const cfg = {};
+            data.forEach(function(row) {
+                cfg[row.key] = row.value || "";
+            });
+            appConfigCache = cfg;
+            return cfg;
+        }
+
+        // 1. Inisialisasi Aplikasi + Preload Background Sebelum Masuk
+        document.addEventListener("DOMContentLoaded", async function() {
+            initSupabase();
+            const safetyTimer = setTimeout(hideSystemLoader, 6000);
+            const statusText = document.getElementById('loader-status-text');
+
+            if (!isSupabaseConfigured) {
+                document.getElementById('supabase-setup-banner').classList.remove('hidden');
+                clearTimeout(safetyTimer);
+                hideSystemLoader();
+                return;
+            }
+
+            try {
+                const config = await fetchAppConfig();
+                if (config.PDF_Header) document.getElementById('set-header').value = config.PDF_Header;
+                if (config.PDF_Footer) document.getElementById('set-footer').value = config.PDF_Footer;
+                if (config.Ketua_Nama) document.getElementById('set-ketua-nama').value = config.Ketua_Nama;
+                if (config.Ketua_NIP) document.getElementById('set-ketua-nip').value = config.Ketua_NIP;
+                if (config.Dinas_Nama) document.getElementById('set-dinas-nama').value = config.Dinas_Nama;
+                if (config.Sekolah_Alamat) document.getElementById('set-sekolah-alamat').value = config.Sekolah_Alamat;
+
+                if (config.BG_Image && config.BG_Image.trim() !== "") {
+                    if (statusText) statusText.textContent = "Menyiapkan tampilan dashboard...";
+                    const preloadImg = new Image();
+                    preloadImg.onload = function() {
+                        applyBackground(config.BG_Image);
+                        clearTimeout(safetyTimer);
+                        hideSystemLoader();
+                    };
+                    preloadImg.onerror = function() {
+                        applyBackground(config.BG_Image);
+                        clearTimeout(safetyTimer);
+                        hideSystemLoader();
+                    };
+                    preloadImg.src = config.BG_Image;
+                } else {
+                    clearTimeout(safetyTimer);
+                    hideSystemLoader();
+                }
+            } catch (e) {
+                clearTimeout(safetyTimer);
+                hideSystemLoader();
+            }
+        });
+
+        function togglePanel(panelId, forceOpen) {
+            const panel = document.getElementById(panelId);
+            const icon = document.getElementById('icon-' + panelId);
+
+            if (forceOpen) {
+                panel.classList.remove('hidden');
+                if (icon) icon.classList.add('rotate-180');
+                return;
+            }
+
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                if (icon) icon.classList.add('rotate-180');
+
+                const tbody = document.getElementById('table-akun-pendaftar');
+                if (tbody && tbody.innerHTML.includes('Loading data...')) {
+                    loadApplicantAccounts();
+                }
+            } else {
+                panel.classList.add('hidden');
+                if (icon) icon.classList.remove('rotate-180');
+            }
+        }
+
+        function applyBackground(url) {
+            if (!url || url.trim() === "") return;
+
+            document.querySelectorAll('.auth-card').forEach(function(el) {
+                el.style.backgroundImage = "url('" + url + "')";
+                el.style.backgroundSize = '100% 100%';
+                el.style.backgroundPosition = 'center';
+                el.style.backgroundRepeat = 'no-repeat';
+            });
+
+            document.querySelectorAll('.auth-visual-panel').forEach(function(el) {
+                el.style.backgroundImage = "url('" + url + "')";
+                el.style.backgroundSize = '100% 100%';
+                el.style.backgroundPosition = 'center';
+                el.style.backgroundRepeat = 'no-repeat';
+            });
+
+            document.querySelectorAll('.auth-visual-fallback').forEach(function(el) {
+                el.style.display = 'none';
+            });
+        }
+
+        // UI Helpers
+        function showNotification(msg, isError) {
+            const notif = document.getElementById('notification');
+            const notifMsg = document.getElementById('notif-message');
+            notifMsg.textContent = msg;
+            notif.classList.remove('hidden');
+            notif.querySelector('div').className = 'px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 text-white ' + (isError ? 'bg-red-600' : 'bg-gray-900');
+            setTimeout(closeNotification, 4500);
+        }
+        function closeNotification() {
+            document.getElementById('notification').classList.add('hidden');
+        }
+
+        let confirmActionCallback = null;
+        function customConfirm(title, message, onConfirm, isDestructive) {
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            const btnYes = document.getElementById('confirm-btn-yes');
+
+            if (isDestructive) {
+                btnYes.className = "px-5 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition-colors cursor-pointer focus:outline-none";
+            } else {
+                btnYes.className = "px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors cursor-pointer focus:outline-none";
+            }
+
+            confirmActionCallback = function() {
+                closeConfirm();
+                if (onConfirm) onConfirm();
+            };
+            btnYes.onclick = confirmActionCallback;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+        function closeConfirm() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmActionCallback = null;
+        }
+
+        function openPasswordModal(email) {
+            document.getElementById('cp-email-label').innerText = email;
+            document.getElementById('cp-email-target').value = email;
+            document.getElementById('cp-new-password').value = "";
+            document.getElementById('password-modal').classList.remove('hidden');
+        }
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.add('hidden');
+        }
+
+        function togglePasswordVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+
+            if (btnEl) {
+                btnEl.innerHTML = isHidden
+                    ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>'
+                    : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>';
+            }
+        }
+
+        function switchView(viewId) {
+            ['view-login', 'view-admin-login', 'view-register', 'view-forgot-password', 'view-form', 'view-admin', 'view-superadmin'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // ==================== AUTENTIKASI (SUPABASE) ====================
+        async function handleLogin() {
+            if (!ensureConnected()) return;
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pass = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login');
+            if (!email || !pass) return showNotification("Isi email dan password!", true);
+
+            btn.innerHTML = "Processing...";
+            btn.disabled = true;
+            try {
+                const { data, error } = await sb
+                    .from('users')
+                    .select('email, password, role')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (data && String(data.password) === String(pass)) {
+                    currentUserEmail = data.email;
+                    if (data.role === "SuperAdmin" || data.role === "Admin") {
+                        showNotification("Silakan gunakan menu Masuk Sebagai Administrator", true);
+                    } else {
+                        document.getElementById('lbl-user-email').textContent = data.email;
+                        switchView('view-form');
+                        checkStatusForm(data.email);
+                    }
+                } else {
+                    showNotification("Email atau Password salah!", true);
+                }
+            } catch (e) {
+                showNotification("Gagal menghubungi server Supabase: " + (e.message || e), true);
+            }
+            btn.innerHTML = "Log in";
+            btn.disabled = false;
+        }
+
+        async function handleAdminLogin() {
+            if (!ensureConnected()) return;
+            const email = document.getElementById('admin-login-email').value.trim().toLowerCase();
+            const pass = document.getElementById('admin-login-password').value;
+            const btn = document.getElementById('btn-admin-login');
+            if (!email || !pass) return showNotification("Isi email dan password!", true);
+
+            btn.innerHTML = "Processing...";
+            btn.disabled = true;
+            try {
+                const { data, error } = await sb
+                    .from('users')
+                    .select('email, password, role')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (data && String(data.password) === String(pass) && (data.role === "Admin" || data.role === "SuperAdmin")) {
+                    currentUserEmail = data.email;
+                    if (data.role === "SuperAdmin") {
+                        switchView('view-superadmin');
+                        loadAdmins();
+                    } else {
+                        switchView('view-admin');
+                        loadApplicants();
+                    }
+                } else {
+                    showNotification("Akses ditolak. Pastikan email & password Admin benar.", true);
+                }
+            } catch (e) {
+                console.error("Admin Login Error:", e);
+                showNotification("Gagal menghubungi Supabase: " + (e.message || JSON.stringify(e)), true);
+            }
+            btn.innerHTML = "Masuk Dashboard";
+            btn.disabled = false;
+        }
+
+        async function handleRegister() {
+            if (!ensureConnected()) return;
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const pass = document.getElementById('reg-password').value;
+            const btn = document.getElementById('btn-register');
+            if (!email || !pass) return showNotification("Isi email dan password!", true);
+
+            btn.innerHTML = "Processing...";
+            btn.disabled = true;
+            try {
+                const { data: existing } = await sb
+                    .from('users')
+                    .select('email')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (existing) {
+                    showNotification("Email sudah terdaftar!", true);
+                } else {
+                    const { error } = await sb
+                        .from('users')
+                        .insert([{ email: email, password: pass, role: 'Applicant' }]);
+                    if (error) throw error;
+
+                    showNotification("Registrasi sukses. Silakan Login.");
+                    document.getElementById('login-email').value = email;
+                    document.getElementById('login-password').value = pass;
+                    switchView('view-login');
+                }
+            } catch (e) {
+                showNotification("Gagal registrasi: " + (e.message || e), true);
+            }
+            btn.innerHTML = "Sign Up";
+            btn.disabled = false;
+        }
+
+        async function handleForgotPassword() {
+            if (!ensureConnected()) return;
+            const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+            const btn = document.getElementById('btn-forgot');
+            if (!email) return showNotification("Masukkan email terdaftar!", true);
+
+            btn.innerHTML = "Memeriksa...";
+            btn.disabled = true;
+            try {
+                const { data, error } = await sb
+                    .from('users')
+                    .select('email, role')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (data) {
+                    showNotification("Email terdaftar! Silakan hubungi Panitia/Admin SPMB untuk reset password akun Anda.");
+                    document.getElementById('forgot-email').value = "";
+                    switchView('view-login');
+                } else {
+                    showNotification("Email tidak terdaftar di sistem!", true);
+                }
+            } catch (e) {
+                console.error("Forgot Password Error:", e);
+                showNotification("Gagal menghubungi Supabase: " + (e.message || JSON.stringify(e)), true);
+            }
+            btn.innerHTML = "Cek Akun & Pulihkan";
+            btn.disabled = false;
+        }
+
+        function resetFormPendaftaran() {
+            const form = document.getElementById('form-pendaftaran');
+            if (form) form.reset();
+
+            ['preview-foto', 'preview-ijazah', 'preview-kk', 'preview-khusus'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '';
+            });
+
+            ['b64-foto', 'b64-ijazah', 'b64-kk', 'b64-khusus', 'b64-set-bg', 'b64-set-logo', 'b64-set-ttd'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+
+            const khususDiv = document.getElementById('upload-khusus');
+            if (khususDiv) khususDiv.classList.add('hidden');
+
+            const btnSubmit = document.getElementById('btn-submit');
+            if (btnSubmit) {
+                btnSubmit.innerHTML = '<span>Kirim Pendaftaran</span>';
+                btnSubmit.disabled = false;
+            }
+        }
+
+        function logout() {
+            currentUserEmail = "";
+            currentApplicantRecord = null;
+            document.getElementById('login-email').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('admin-login-email').value = '';
+            document.getElementById('admin-login-password').value = '';
+            resetFormPendaftaran();
+            switchView('view-login');
+        }
+
+        // ==================== FORM & PENDAFTARAN ====================
+        function toggleUploadKhusus() {
+            const jalur = document.getElementById('form-jalur').value;
+            const uploadDiv = document.getElementById('upload-khusus');
+            const fileInput = document.getElementById('file-khusus');
+            if (['Prestasi', 'Afirmasi', 'Mutasi'].indexOf(jalur) !== -1) {
+                uploadDiv.classList.remove('hidden');
+                fileInput.required = true;
+            } else {
+                uploadDiv.classList.add('hidden');
+                fileInput.required = false;
+            }
+        }
+
+        function validateInput(input, requiredLength, errId) {
+            input.value = input.value.replace(/[^0-9]/g, '');
+            const errEl = document.getElementById(errId);
+            if (input.value.length > 0 && input.value.length < requiredLength) {
+                errEl.classList.remove('hidden');
+                input.classList.add('border-red-500', 'bg-red-50');
+                input.classList.remove('border-gray-200', 'bg-gray-50');
+            } else {
+                errEl.classList.add('hidden');
+                input.classList.remove('border-red-500', 'bg-red-50');
+                input.classList.add('border-gray-200', 'bg-gray-50');
+            }
+        }
+
+        function compressImageFile(file, maxDim, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const outType = (file.type === 'image/png' && maxDim <= 600) ? 'image/png' : 'image/jpeg';
+                    const compressedDataUrl = canvas.toDataURL(outType, quality);
+                    callback(compressedDataUrl);
+                };
+                img.onerror = function() {
+                    callback(e.target.result);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewFile(input, previewId, hiddenId, maxDim, quality) {
+            const file = input.files[0];
+            const preview = document.getElementById(previewId);
+            const hidden = document.getElementById(hiddenId);
+            if (!file) { preview.innerHTML = ""; hidden.value = ""; return; }
+            if (file.size > 2 * 1024 * 1024) {
+                showNotification("Ukuran file maksimal 2MB!", true);
+                input.value = "";
+                preview.innerHTML = "";
+                hidden.value = "";
+                return;
+            }
+
+            const dim = maxDim || 1200;
+            const qual = quality || 0.72;
+
+            if (file.type.indexOf('image/') === 0) {
+                preview.innerHTML = '<span class="text-xs text-blue-600">Mengompres gambar...</span>';
+                compressImageFile(file, dim, qual, function(dataUrl) {
+                    hidden.value = dataUrl;
+                    const kb = Math.round((dataUrl.length * 3 / 4) / 1024);
+                    preview.innerHTML = '<div class="flex items-center gap-2 mt-1"><img src="' + dataUrl + '" style="max-height: 70px; border-radius: 4px; object-fit: contain;" alt="Preview" /><span class="text-xs text-green-700 bg-green-50 px-2 py-0.5 rounded font-medium">✔ Siap (' + kb + ' KB)</span></div>';
+                });
+            } else {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    hidden.value = e.target.result;
+                    const kb = Math.round(file.size / 1024);
+                    preview.innerHTML = '<span class="text-green-600 font-medium bg-green-50 px-2 py-1 rounded text-xs">✔ PDF siap (' + kb + ' KB)</span>';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function renderStatusPanel(record) {
+            currentApplicantRecord = record;
+            document.getElementById('form-loading').classList.add('hidden');
+            document.getElementById('form-pendaftaran').classList.add('hidden');
+            document.getElementById('status-submitted').classList.remove('hidden');
+            document.getElementById('lbl-noreg-success').textContent = record.no_registrasi || "-";
+
+            const btnPdf = document.getElementById('btn-download-pdf');
+            const lblDesc = document.getElementById('lbl-status-desc');
+            const statusBox = document.getElementById('status-submitted');
+            const title = document.getElementById('lbl-status-title');
+            const iconSVG = document.getElementById('icon-status');
+
+            if (record.status === "Disetujui") {
+                statusBox.className = "bg-green-50 border border-green-200 rounded-xl p-6 text-center mb-6 shadow-sm";
+                title.className = "text-lg font-bold text-green-800 mb-1";
+                title.textContent = "Pendaftaran Disetujui!";
+                lblDesc.classList.add('hidden');
+                iconSVG.className.baseVal = "w-8 h-8 text-green-500";
+                iconSVG.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>';
+                btnPdf.classList.remove('hidden');
+                btnPdf.classList.add('block');
+            } else {
+                statusBox.className = "bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center mb-6 shadow-sm";
+                title.className = "text-lg font-bold text-yellow-800 mb-1";
+                title.textContent = "Berkas Dalam Proses Verifikasi";
+                lblDesc.classList.remove('hidden');
+                iconSVG.className.baseVal = "w-8 h-8 text-yellow-500";
+                iconSVG.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>';
+                btnPdf.classList.add('hidden');
+                btnPdf.classList.remove('block');
+            }
+        }
+
+        async function checkStatusForm(email) {
+            document.getElementById('form-pendaftaran').classList.add('hidden');
+            document.getElementById('status-submitted').classList.add('hidden');
+            document.getElementById('form-loading').classList.remove('hidden');
+
+            try {
+                const { data, error } = await sb
+                    .from('pendaftar')
+                    .select('*')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (error) throw error;
+                document.getElementById('form-loading').classList.add('hidden');
+
+                if (data) {
+                    renderStatusPanel(data);
+                } else {
+                    currentApplicantRecord = null;
+                    document.getElementById('form-pendaftaran').classList.remove('hidden');
+                    document.getElementById('status-submitted').classList.add('hidden');
+                    resetFormPendaftaran();
+                }
+            } catch (e) {
+                document.getElementById('form-loading').classList.add('hidden');
+                showNotification("Gagal memeriksa status pendaftaran", true);
+            }
+        }
+
+        // Membuat Nomor Registrasi via RPC Supabase (dengan fallback jika RPC belum dibuat)
+        async function getNextNoRegistrasi() {
+            const { data, error } = await sb.rpc('generate_no_reg');
+            if (!error && data) return data;
+
+            const year = new Date().getFullYear();
+            const rand = String(Math.floor(1000 + Math.random() * 9000));
+            return `SPMB-${year}-${rand}`;
+        }
+
+        async function submitForm() {
+            if (!ensureConnected()) return;
+            const nisnVal = document.getElementById('form-nisn').value.trim();
+            const nikVal = document.getElementById('form-nik').value.trim();
+            const namaVal = document.getElementById('form-nama').value.trim();
+
+            if (nisnVal.length !== 10) return showNotification("Gagal: NISN harus persis 10 digit angka!", true);
+            if (nikVal.length !== 16) return showNotification("Gagal: NIK harus persis 16 digit angka!", true);
+
+            const b64Foto = document.getElementById('b64-foto').value;
+            const b64Ijazah = document.getElementById('b64-ijazah').value;
+            const b64KK = document.getElementById('b64-kk').value;
+            const b64Khusus = document.getElementById('b64-khusus').value;
+
+            if (!b64Foto || !b64Ijazah || !b64KK) {
+                return showNotification("Pastikan Foto, Ijazah, dan KK sudah selesai dipilih!", true);
+            }
+
+            const btn = document.getElementById('btn-submit');
+            btn.disabled = true;
+
+            try {
+                btn.innerHTML = '<span>1/3 Memeriksa data NIK...</span>';
+                const { data: existingNik, error: nikErr } = await sb
+                    .from('pendaftar')
+                    .select('id')
+                    .eq('nik', nikVal)
+                    .maybeSingle();
+
+                if (nikErr) throw nikErr;
+                if (existingNik) {
+                    showNotification("NIK sudah terdaftar sebelumnya!", true);
+                    btn.innerHTML = '<span>Kirim Pendaftaran</span>';
+                    btn.disabled = false;
+                    return;
+                }
+
+                btn.innerHTML = '<span>2/3 Mengunggah berkas ke Supabase Storage...</span>';
+                const safeName = namaVal.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 25);
+                const stamp = new Date().getTime();
+
+                const uploadTasks = [
+                    uploadToSupabaseStorage(b64Foto, 'berkas', 'Foto_' + safeName + '_' + stamp),
+                    uploadToSupabaseStorage(b64Ijazah, 'berkas', 'Ijazah_' + safeName + '_' + stamp),
+                    uploadToSupabaseStorage(b64KK, 'berkas', 'KK_' + safeName + '_' + stamp)
+                ];
+                if (b64Khusus) {
+                    uploadTasks.push(uploadToSupabaseStorage(b64Khusus, 'berkas', 'DocKhusus_' + safeName + '_' + stamp));
+                }
+
+                const uploadResults = await Promise.all(uploadTasks);
+                for (let i = 0; i < uploadResults.length; i++) {
+                    if (!uploadResults[i] || !uploadResults[i].success) {
+                        showNotification((uploadResults[i] && uploadResults[i].message) ? uploadResults[i].message : "Gagal mengunggah berkas", true);
+                        btn.innerHTML = '<span>Kirim Pendaftaran</span>';
+                        btn.disabled = false;
+                        return;
+                    }
+                }
+
+                btn.innerHTML = '<span>3/3 Menyimpan pendaftaran...</span>';
+                const noReg = await getNextNoRegistrasi();
+                const newRecord = {
+                    no_registrasi: noReg,
+                    email: currentUserEmail,
+                    nama_lengkap: namaVal,
+                    nisn: nisnVal,
+                    nik: nikVal,
+                    no_hp: document.getElementById('form-nohp').value.trim(),
+                    asal_sekolah: document.getElementById('form-asal').value.trim(),
+                    jalur: document.getElementById('form-jalur').value,
+                    alamat: document.getElementById('form-alamat').value.trim(),
+                    link_foto: uploadResults[0].url,
+                    link_ijazah: uploadResults[1].url,
+                    link_kk: uploadResults[2].url,
+                    link_dokumen_khusus: uploadResults[3] ? uploadResults[3].url : "",
+                    status: "Menunggu Verifikasi"
+                };
+
+                const { data: inserted, error: insertErr } = await sb
+                    .from('pendaftar')
+                    .insert([newRecord])
+                    .select()
+                    .single();
+
+                if (insertErr) throw insertErr;
+
+                showNotification("Berkas berhasil dikirim!");
+                renderStatusPanel(inserted);
+            } catch (e) {
+                showNotification("Terjadi kesalahan: " + (e.message || e), true);
+                btn.innerHTML = '<span>Kirim Pendaftaran</span>';
+                btn.disabled = false;
+            }
+        }
+
+        // ==================== CETAK BUKTI PDF (CLIENT-SIDE PRINT) ====================
+        async function printMyBuktiPDF() {
+            if (!currentApplicantRecord) return;
+            const config = await fetchAppConfig();
+            const d = currentApplicantRecord;
+
+            const headerTxt = escapeHtml(config["PDF_Header"] || "SMP NEGERI 14 BAUBAU");
+            const dinasTxt = escapeHtml(config["Dinas_Nama"] || "DINAS PENDIDIKAN DAN KEBUDAYAAN KOTA BAUBAU");
+            const alamatTxt = escapeHtml(config["Sekolah_Alamat"] || "Jl. Betoambari No. 1, Kota Baubau, Sulawesi Tenggara");
+            const logoUrl = config["Logo_Image"] || "";
+            const ketuaNama = escapeHtml(config["Ketua_Nama"] || "Panitia SPMB");
+            const ketuaNIP = escapeHtml(config["Ketua_NIP"] || "-");
+            const ttdUrl = config["TTD_Image"] || "";
+
+            const logoHtml = logoUrl
+                ? `<img src="${logoUrl}" style="max-width: 85px; max-height: 85px; object-fit: contain; display: block; margin: 0 auto;"/>`
+                : `<div style="font-weight: bold; font-size: 14px; color: #1e3a8a;">LOGO</div>`;
+
+            const fotoHtml = d.link_foto
+                ? `<img src="${d.link_foto}" style="width: 100px; height: 135px; object-fit: cover; border-radius: 4px; display: block;" alt="Foto"/>`
+                : `<div style="width: 100px; height: 135px; background: #e2e8f0; border-radius: 4px; text-align: center; line-height: 135px; color: #64748b; font-size: 10px;">PAS FOTO</div>`;
+
+            const ttdHtml = ttdUrl
+                ? `<img src="${ttdUrl}" style="height: 60px; object-fit: contain; margin: 5px auto; display: block;"/>`
+                : `<div style="height: 60px;"></div>`;
+
+            const tanggalDaftar = d.created_at ? new Date(d.created_at).toLocaleString('id-ID') : new Date().toLocaleString('id-ID');
+
+            const printWin = window.open('', '_blank', 'width=850,height=950');
+            if (!printWin) {
+                return showNotification("Popup diblokir browser. Izinkan popup untuk mencetak Bukti PDF.", true);
+            }
+
+            printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Bukti Pendaftaran - ${escapeHtml(d.no_registrasi)}</title>
+<style>
+    body { font-family: Arial, sans-serif; color: #1e293b; margin: 0; padding: 20px; background: #f1f5f9; }
+    .page { max-width: 760px; margin: 0 auto; background: #fff; padding: 28px 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border-radius: 8px; }
+    .no-print { text-align: center; margin-bottom: 16px; }
+    .btn-print { background: #2563eb; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    @media print {
+        body { background: #fff; padding: 0; }
+        .page { box-shadow: none; padding: 0; max-width: 100%; }
+        .no-print { display: none; }
     }
-    iframe {
-      border: none;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-  </style>
+</style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwaxqmzwRQODRVnLEwXry67Shva_-DDqAHU9rm9UEJlKALVzYiEp-x0B019Jcz49-sV/exec"></iframe>
+    <div class="no-print">
+        <button class="btn-print" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
+    </div>
+    <div class="page">
+        <table style="width: 100%; margin-bottom: 18px; border-bottom: 2px solid #1d4ed8; padding-bottom: 10px;">
+            <tr>
+                <td style="width: 90px; text-align: center; vertical-align: middle;">${logoHtml}</td>
+                <td style="padding-left: 10px; vertical-align: middle;">
+                    <h1 style="margin: 0; color: #1e3a8a; font-size: 20px; font-weight: bold;">${headerTxt}</h1>
+                    <h3 style="margin: 3px 0; color: #2563eb; font-size: 12px; font-weight: bold;">${dinasTxt}</h3>
+                    <p style="margin: 0; font-style: italic; font-size: 11px; color: #475569;">${alamatTxt}</p>
+                </td>
+                <td style="text-align: right; vertical-align: middle;">
+                    <h3 style="margin: 0; font-style: italic; font-size: 13px; color: #2563eb; line-height: 1.25; font-weight: bold;">Berilmu<br>Berprestasi<br>Berkarakter</h3>
+                </td>
+            </tr>
+        </table>
+
+        <div style="margin-bottom: 14px;">
+            <h2 style="margin: 0; font-size: 17px; color: #000; font-weight: bold;">BUKTI HASIL PENDAFTARAN</h2>
+            <p style="margin: 2px 0 0 0; font-size: 13px; color: #334155;">SPMB ONLINE ${headerTxt}</p>
+        </div>
+
+        <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 14px; border-radius: 6px; margin-bottom: 18px;">
+            <h4 style="margin: 0 0 2px 0; color: #1e3a8a; font-size: 13px;">Pendaftaran Anda telah diverifikasi &amp; disetujui.</h4>
+            <p style="margin: 0; font-size: 11px; color: #475569;">Harap simpan bukti ini sebagai tanda resmi telah melakukan pendaftaran.</p>
+        </div>
+
+        <div style="font-weight: 900; font-size: 12px; color: #64748b; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 10px;">DATA CALON PESERTA DIDIK</div>
+        <table style="width: 100%; font-size: 12px; margin-bottom: 18px;">
+            <tr>
+                <td style="width: 75%; vertical-align: top; padding-right: 10px;">
+                    <table style="width: 100%; line-height: 1.8;">
+                        <tr><td style="width: 140px; color: #475569;">Nomor Pendaftaran</td><td style="width: 10px;">:</td><td><strong>${escapeHtml(d.no_registrasi)}</strong></td></tr>
+                        <tr><td style="color: #475569;">Nama Lengkap</td><td>:</td><td><strong>${escapeHtml(d.nama_lengkap)}</strong></td></tr>
+                        <tr><td style="color: #475569;">NISN</td><td>:</td><td>${escapeHtml(d.nisn)}</td></tr>
+                        <tr><td style="color: #475569;">NIK</td><td>:</td><td>${escapeHtml(d.nik)}</td></tr>
+                        <tr><td style="color: #475569;">No. HP / WA Aktif</td><td>:</td><td>${escapeHtml(d.no_hp)}</td></tr>
+                        <tr><td style="color: #475569;">Asal Sekolah</td><td>:</td><td>${escapeHtml(d.asal_sekolah)}</td></tr>
+                        <tr><td style="color: #475569; vertical-align: top;">Alamat Lengkap</td><td style="vertical-align: top;">:</td><td style="vertical-align: top;">${escapeHtml(d.alamat)}</td></tr>
+                    </table>
+                </td>
+                <td style="width: 25%; text-align: right; vertical-align: top;">
+                    <div style="border: 1px solid #cbd5e1; padding: 4px; display: inline-block; background: #fff; border-radius: 4px;">${fotoHtml}</div>
+                </td>
+            </tr>
+        </table>
+
+        <div style="font-weight: 900; font-size: 12px; color: #64748b; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 10px;">DATA PENDAFTARAN</div>
+        <table style="width: 100%; font-size: 12px; line-height: 1.8; margin-bottom: 20px;">
+            <tr><td style="width: 140px; color: #475569;">Jalur Pendaftaran</td><td style="width: 10px;">:</td><td><strong>${escapeHtml(d.jalur)}</strong></td></tr>
+            <tr><td style="color: #475569;">Pilihan Sekolah</td><td>:</td><td>${headerTxt}</td></tr>
+            <tr><td style="color: #475569;">Tanggal Daftar</td><td>:</td><td>${escapeHtml(tanggalDaftar)}</td></tr>
+            <tr><td style="color: #475569;">Status Pendaftaran</td><td>:</td><td><strong style="color: #16a34a;">Terverifikasi / Disetujui</strong></td></tr>
+        </table>
+
+        <table style="width: 100%; font-size: 11px; margin-top: 15px;">
+            <tr>
+                <td style="width: 58%; vertical-align: bottom; padding-right: 15px;">
+                    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 4px;">
+                        <h4 style="margin: 0 0 5px 0; color: #1e3a8a;">CATATAN PENTING</h4>
+                        <ol style="margin: 0; padding-left: 15px; line-height: 1.5; color: #334155;">
+                            <li>Bukti pendaftaran ini bukan bukti kelulusan.</li>
+                            <li>Silakan pantau informasi selanjutnya melalui akun pendaftaran Anda.</li>
+                            <li>Jika ada kendala, hubungi panitia ${headerTxt}.</li>
+                        </ol>
+                    </div>
+                </td>
+                <td style="width: 42%; text-align: center; color: #1e293b; vertical-align: bottom;">
+                    <p style="margin: 0 0 4px 0;">Baubau, ${new Date().toLocaleDateString('id-ID')}</p>
+                    <p style="margin: 0 0 4px 0; font-weight: bold;">Ketua Panitia SPMB<br>${headerTxt}</p>
+                    ${ttdHtml}
+                    <p style="margin: 0; font-weight: bold; text-decoration: underline; font-size: 12px;">${ketuaNama}</p>
+                    <p style="margin: 2px 0 0 0; color: #475569; font-size: 10px;">NIP. ${ketuaNIP}</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>`);
+            printWin.document.close();
+        }
+
+        // ==================== ADMIN PAGINATION & DATA ====================
+        function changePageSize(val) {
+            pageSize = (val === 'all') ? 'all' : parseInt(val, 10);
+            currentPage = 1;
+            renderApplicantsTable();
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderApplicantsTable();
+        }
+
+        function renderApplicantsTable() {
+            const tbody = document.getElementById('table-pendaftar');
+            const paginationBar = document.getElementById('pagination-bar');
+            const paginationInfo = document.getElementById('pagination-info');
+            const paginationControls = document.getElementById('pagination-controls');
+
+            tbody.innerHTML = '';
+            const total = allApplicantsData.length;
+
+            if (total === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">Belum ada pendaftar.</td></tr>';
+                paginationBar.classList.add('hidden');
+                return;
+            }
+
+            let startIndex = 0;
+            let endIndex = total;
+            let totalPages = 1;
+
+            if (pageSize !== 'all') {
+                totalPages = Math.ceil(total / pageSize);
+                if (currentPage > totalPages) currentPage = totalPages;
+                if (currentPage < 1) currentPage = 1;
+                startIndex = (currentPage - 1) * pageSize;
+                endIndex = Math.min(startIndex + pageSize, total);
+            }
+
+            const sliceData = allApplicantsData.slice(startIndex, endIndex);
+
+            sliceData.forEach(function(p) {
+                const status = p.status || "Menunggu Verifikasi";
+                const isApproved = status === "Disetujui";
+                const noRegSafe = escapeHtml(p.no_registrasi);
+
+                const statusHtml = isApproved
+                    ? '<div class="inline-flex items-center gap-1 px-3 py-2 bg-green-100 text-green-800 rounded-lg text-sm font-bold border border-green-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> TERVERIFIKASI</div>'
+                    : '<div class="flex flex-col gap-2"><button type="button" onclick="handleApprove(\'' + noRegSafe + '\')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 shadow-sm transition-colors w-full text-center cursor-pointer focus:outline-none">Setujui</button><button type="button" onclick="handleReject(\'' + noRegSafe + '\')" class="px-4 py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg text-sm font-semibold hover:bg-red-100 shadow-sm transition-colors w-full text-center cursor-pointer focus:outline-none">Batal</button></div>';
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50/50 transition-colors border-b border-gray-100";
+
+                const tdReg = document.createElement('td');
+                tdReg.className = "px-6 py-4 font-medium text-gray-900 align-top whitespace-nowrap";
+                tdReg.textContent = p.no_registrasi || "-";
+
+                const tdNama = document.createElement('td');
+                tdNama.className = "px-6 py-4 align-top font-semibold text-gray-800";
+                tdNama.textContent = p.nama_lengkap || "-";
+
+                const tdInfo = document.createElement('td');
+                tdInfo.className = "px-6 py-4 text-sm text-gray-600 align-top";
+                const nisn = escapeHtml(p.nisn || "-");
+                const nik = escapeHtml(p.nik || "-");
+                const noHp = escapeHtml(p.no_hp || "-");
+                tdInfo.innerHTML =
+                    '<span class="text-xs text-gray-400 block mb-0.5">NISN:</span> ' + nisn + '<br>' +
+                    '<span class="text-xs text-gray-400 block mt-1 mb-0.5">NIK:</span> ' + nik + '<br>' +
+                    '<span class="text-xs text-gray-400 block mt-1 mb-0.5">WA/HP:</span> <a href="https://wa.me/' + noHp + '" target="_blank" class="text-blue-600 hover:underline">' + noHp + '</a>';
+
+                const tdJalur = document.createElement('td');
+                tdJalur.className = "px-6 py-4 align-top";
+                tdJalur.innerHTML = '<span class="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-md text-xs font-semibold whitespace-nowrap">' + escapeHtml(p.jalur || "-") + '</span>';
+
+                const tdBerkas = document.createElement('td');
+                tdBerkas.className = "px-6 py-4 text-sm space-y-2 align-top";
+                let berkasHtml = "";
+                if (p.link_foto) berkasHtml += '<a href="' + escapeHtml(p.link_foto) + '" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium block">Foto</a>';
+                if (p.link_ijazah) berkasHtml += '<a href="' + escapeHtml(p.link_ijazah) + '" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium block">Ijazah</a>';
+                if (p.link_kk) berkasHtml += '<a href="' + escapeHtml(p.link_kk) + '" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium block">KK</a>';
+                if (p.link_dokumen_khusus) berkasHtml += '<a href="' + escapeHtml(p.link_dokumen_khusus) + '" target="_blank" class="text-purple-600 hover:text-purple-800 font-medium block">Sertifikat</a>';
+                tdBerkas.innerHTML = berkasHtml;
+
+                const tdAksi = document.createElement('td');
+                tdAksi.className = "px-6 py-4 align-middle text-center";
+                tdAksi.innerHTML = statusHtml;
+
+                tr.appendChild(tdReg);
+                tr.appendChild(tdNama);
+                tr.appendChild(tdInfo);
+                tr.appendChild(tdJalur);
+                tr.appendChild(tdBerkas);
+                tr.appendChild(tdAksi);
+
+                tbody.appendChild(tr);
+            });
+
+            paginationBar.classList.remove('hidden');
+            paginationInfo.textContent = 'Menampilkan ' + (startIndex + 1) + ' - ' + endIndex + ' dari ' + total + ' pendaftar';
+
+            let controlsHtml = '';
+            if (pageSize !== 'all') {
+                controlsHtml += '<button type="button" onclick="goToPage(' + (currentPage - 1) + ')" ' + (currentPage <= 1 ? 'disabled class="px-3 py-1.5 text-sm rounded-lg border border-gray-200 text-gray-400 bg-gray-100 cursor-not-allowed"' : 'class="px-3 py-1.5 text-sm rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 cursor-pointer"') + '>Prev</button>';
+
+                for (let i = 1; i <= totalPages; i++) {
+                    if (i === currentPage) {
+                        controlsHtml += '<button type="button" onclick="goToPage(' + i + ')" class="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white font-bold shadow-sm cursor-pointer">' + i + '</button>';
+                    } else {
+                        controlsHtml += '<button type="button" onclick="goToPage(' + i + ')" class="px-3 py-1.5 text-sm rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 cursor-pointer">' + i + '</button>';
+                    }
+                }
+
+                controlsHtml += '<button type="button" onclick="goToPage(' + (currentPage + 1) + ')" ' + (currentPage >= totalPages ? 'disabled class="px-3 py-1.5 text-sm rounded-lg border border-gray-200 text-gray-400 bg-gray-100 cursor-not-allowed"' : 'class="px-3 py-1.5 text-sm rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 cursor-pointer"') + '>Next</button>';
+                controlsHtml += '<button type="button" onclick="document.getElementById(\'page-size-select\').value=\'all\'; changePageSize(\'all\');" class="ml-2 px-3 py-1.5 text-sm rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold hover:bg-indigo-100 cursor-pointer">Tampilkan Semua</button>';
+            } else {
+                controlsHtml += '<button type="button" onclick="document.getElementById(\'page-size-select\').value=\'10\'; changePageSize(\'10\');" class="px-3 py-1.5 text-sm rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold hover:bg-blue-100 cursor-pointer">Kembali ke 10 per Halaman</button>';
+            }
+            paginationControls.innerHTML = controlsHtml;
+        }
+
+        async function loadApplicants() {
+            if (!ensureConnected()) return;
+            const tbody = document.getElementById('table-pendaftar');
+            const totalLabel = document.getElementById('total-pendaftar');
+
+            tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-400">Loading data...</td></tr>';
+            totalLabel.textContent = "...";
+            document.getElementById('count-reguler').textContent = "-";
+            document.getElementById('count-prestasi').textContent = "-";
+            document.getElementById('count-afirmasi').textContent = "-";
+            document.getElementById('count-mutasi').textContent = "-";
+
+            try {
+                const { data, error } = await sb
+                    .from('pendaftar')
+                    .select('*')
+                    .order('id', { ascending: false });
+
+                if (error) throw error;
+
+                allApplicantsData = Array.isArray(data) ? data : [];
+                totalLabel.textContent = allApplicantsData.length;
+
+                let cReg = 0, cPres = 0, cAfir = 0, cMut = 0;
+                allApplicantsData.forEach(function(p) {
+                    if (p.jalur === "Reguler") cReg++;
+                    else if (p.jalur === "Prestasi") cPres++;
+                    else if (p.jalur === "Afirmasi") cAfir++;
+                    else if (p.jalur === "Mutasi") cMut++;
+                });
+
+                document.getElementById('count-reguler').textContent = cReg;
+                document.getElementById('count-prestasi').textContent = cPres;
+                document.getElementById('count-afirmasi').textContent = cAfir;
+                document.getElementById('count-mutasi').textContent = cMut;
+
+                renderApplicantsTable();
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-red-500">Gagal mengambil data dari Supabase.</td></tr>';
+            }
+        }
+
+        async function loadApplicantAccounts() {
+            if (!ensureConnected()) return;
+            const tbody = document.getElementById('table-akun-pendaftar');
+            tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-400">Loading data...</td></tr>';
+            try {
+                const [uRes, pRes] = await Promise.all([
+                    sb.from('users').select('email, password').eq('role', 'Applicant').order('id', { ascending: false }),
+                    sb.from('pendaftar').select('email, nama_lengkap')
+                ]);
+
+                if (uRes.error) throw uRes.error;
+
+                const nameByEmail = {};
+                (pRes.data || []).forEach(function(p) {
+                    if (p.email) nameByEmail[p.email.toLowerCase()] = p.nama_lengkap;
+                });
+
+                const users = uRes.data || [];
+                tbody.innerHTML = '';
+                if (users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">Belum ada akun pendaftar terdaftar.</td></tr>';
+                    return;
+                }
+
+                users.forEach(function(acc) {
+                    const nama = nameByEmail[acc.email.toLowerCase()] || "Belum Mengisi Formulir";
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50 transition-colors border-b border-gray-100";
+                    tr.innerHTML =
+                        '<td class="px-6 py-4 font-semibold text-gray-800">' + escapeHtml(nama) + '</td>' +
+                        '<td class="px-6 py-4 font-medium text-blue-600">' + escapeHtml(acc.email) + '</td>' +
+                        '<td class="px-6 py-4 font-mono text-gray-700 bg-gray-50/50">' + escapeHtml(acc.password) + '</td>' +
+                        '<td class="px-6 py-4 text-center"><button type="button" onclick="openPasswordModal(\'' + escapeHtml(acc.email) + '\')" class="px-4 py-2 bg-yellow-500 text-white rounded-lg text-sm font-bold hover:bg-yellow-600 shadow-sm transition-colors w-full max-w-[150px] cursor-pointer focus:outline-none">Ubah Password</button></td>';
+                    tbody.appendChild(tr);
+                });
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-red-500">Gagal memuat data akun.</td></tr>';
+            }
+        }
+
+        async function submitChangePassword() {
+            const email = document.getElementById('cp-email-target').value;
+            const newPass = document.getElementById('cp-new-password').value;
+            if (!newPass) return showNotification("Password baru tidak boleh kosong!", true);
+
+            closePasswordModal();
+            showNotification("Mengubah password...");
+            try {
+                const { error } = await sb
+                    .from('users')
+                    .update({ password: newPass })
+                    .eq('email', email)
+                    .eq('role', 'Applicant');
+
+                if (error) throw error;
+                showNotification("Password akun " + email + " berhasil diubah.");
+                loadApplicantAccounts();
+            } catch (e) {
+                showNotification("Gagal mengubah password: " + (e.message || e), true);
+            }
+        }
+
+        function handleApprove(noReg) {
+            customConfirm(
+                "Setujui Pendaftar?",
+                "Apakah Anda yakin menyetujui berkas pendaftar " + noReg + "? Setelah disetujui, data TIDAK BISA dibatalkan dan pendaftar dapat mencetak PDF Bukti Pendaftaran.",
+                async function() {
+                    showNotification("Memproses persetujuan...");
+                    try {
+                        const { error } = await sb
+                            .from('pendaftar')
+                            .update({ status: 'Disetujui' })
+                            .eq('no_registrasi', noReg);
+                        if (error) throw error;
+                        showNotification("Pendaftar berhasil disetujui & Bukti PDF siap dicetak!");
+                        loadApplicants();
+                    } catch (e) {
+                        showNotification("Gagal menyetujui: " + (e.message || e), true);
+                    }
+                }
+            );
+        }
+
+        function handleReject(noReg) {
+            customConfirm(
+                "Batalkan Pendaftar?",
+                "YAKIN ingin MEMBATALKAN/MENGHAPUS berkas pendaftar " + noReg + "? Data akan dihapus sepenuhnya dan pendaftar harus mengisi ulang formulir dari awal.",
+                async function() {
+                    showNotification("Menghapus data pendaftar...");
+                    try {
+                        const { error } = await sb
+                            .from('pendaftar')
+                            .delete()
+                            .eq('no_registrasi', noReg)
+                            .neq('status', 'Disetujui');
+                        if (error) throw error;
+                        showNotification("Pendaftaran dibatalkan dan dihapus.");
+                        loadApplicants();
+                    } catch (e) {
+                        showNotification("Gagal menghapus: " + (e.message || e), true);
+                    }
+                },
+                true
+            );
+        }
+
+        // Export langsung ke file Excel (.xlsx) menggunakan SheetJS
+        function downloadExcel() {
+            if (!allApplicantsData || allApplicantsData.length === 0) {
+                return showNotification("Belum ada data pendaftar untuk diekspor.", true);
+            }
+            if (typeof XLSX === 'undefined') {
+                return showNotification("Library Excel belum termuat.", true);
+            }
+
+            const rows = allApplicantsData.map(function(p) {
+                return {
+                    "No Registrasi": p.no_registrasi || "",
+                    "Waktu Daftar": p.created_at ? new Date(p.created_at).toLocaleString('id-ID') : "",
+                    "Email": p.email || "",
+                    "Nama Lengkap": p.nama_lengkap || "",
+                    "NISN": p.nisn || "",
+                    "Asal Sekolah": p.asal_sekolah || "",
+                    "NIK": p.nik || "",
+                    "No HP": p.no_hp || "",
+                    "Jalur": p.jalur || "",
+                    "Alamat": p.alamat || "",
+                    "Status": p.status || ""
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Rekap_Data");
+            XLSX.writeFile(wb, "Rekap_SPMB_SMPN14_Baubau.xlsx");
+            showNotification("File Excel berhasil diunduh!");
+        }
+
+        // ==================== SUPER ADMIN ====================
+        async function handleSaveConfig(btn) {
+            if (!ensureConnected()) return;
+            const header = document.getElementById('set-header').value;
+            const footer = document.getElementById('set-footer').value;
+            const dinasNama = document.getElementById('set-dinas-nama').value;
+            const sekolahAlamat = document.getElementById('set-sekolah-alamat').value;
+            const ketuaNama = document.getElementById('set-ketua-nama').value;
+            const ketuaNip = document.getElementById('set-ketua-nip').value;
+            const bgBase64 = document.getElementById('b64-set-bg').value;
+            const logoBase64 = document.getElementById('b64-set-logo').value;
+            const ttdBase64 = document.getElementById('b64-set-ttd').value;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Menyimpan...";
+            }
+
+            try {
+                const stamp = new Date().getTime();
+                const updates = [
+                    { key: 'PDF_Header', value: header },
+                    { key: 'PDF_Footer', value: footer },
+                    { key: 'Dinas_Nama', value: dinasNama },
+                    { key: 'Sekolah_Alamat', value: sekolahAlamat },
+                    { key: 'Ketua_Nama', value: ketuaNama },
+                    { key: 'Ketua_NIP', value: ketuaNip }
+                ];
+
+                let newBgUrl = "";
+                if (bgBase64) {
+                    showNotification("Mengunggah Background Dashboard...");
+                    const resBg = await uploadToSupabaseStorage(bgBase64, 'config', 'BG_Dashboard_' + stamp);
+                    if (!resBg.success) throw new Error(resBg.message);
+                    updates.push({ key: 'BG_Image', value: resBg.url });
+                    newBgUrl = resBg.url;
+                }
+
+                if (logoBase64) {
+                    showNotification("Mengunggah Logo Sekolah...");
+                    const resLogo = await uploadToSupabaseStorage(logoBase64, 'config', 'Logo_' + stamp);
+                    if (!resLogo.success) throw new Error(resLogo.message);
+                    updates.push({ key: 'Logo_Image', value: resLogo.url });
+                }
+
+                if (ttdBase64) {
+                    showNotification("Mengunggah Tanda Tangan...");
+                    const resTtd = await uploadToSupabaseStorage(ttdBase64, 'config', 'TTD_' + stamp);
+                    if (!resTtd.success) throw new Error(resTtd.message);
+                    updates.push({ key: 'TTD_Image', value: resTtd.url });
+                }
+
+                showNotification("Menyimpan pengaturan ke Supabase...");
+                const { error } = await sb.from('settings').upsert(updates, { onConflict: 'key' });
+                if (error) throw error;
+
+                showNotification("Pengaturan berhasil disimpan!");
+                if (newBgUrl) applyBackground(newBgUrl);
+                await fetchAppConfig();
+
+                ['b64-set-bg', 'b64-set-logo', 'b64-set-ttd', 'set-bg', 'set-logo', 'set-ttd'].forEach(function(id) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = "";
+                });
+                ['preview-set-bg', 'preview-set-logo', 'preview-set-ttd'].forEach(function(id) {
+                    const el = document.getElementById(id);
+                    if (el) el.innerHTML = "";
+                });
+            } catch (e) {
+                showNotification("Gagal: " + (e.message || e), true);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = "Simpan Pengaturan";
+                }
+            }
+        }
+
+        async function loadAdmins() {
+            if (!ensureConnected()) return;
+            const tbody = document.getElementById('table-admin');
+            tbody.innerHTML = '<tr><td colspan="3" class="px-6 py-8 text-center text-gray-400">Loading data...</td></tr>';
+            try {
+                const { data, error } = await sb
+                    .from('users')
+                    .select('email, password')
+                    .eq('role', 'Admin')
+                    .order('id', { ascending: false });
+
+                if (error) throw error;
+
+                tbody.innerHTML = '';
+                if (!data || data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="px-6 py-8 text-center text-gray-500">Belum ada admin.</td></tr>';
+                    return;
+                }
+                data.forEach(function(a) {
+                    tbody.innerHTML +=
+                        '<tr class="hover:bg-gray-50 transition-colors">' +
+                        '<td class="px-6 py-4 text-gray-800 font-medium">' + escapeHtml(a.email) + '</td>' +
+                        '<td class="px-6 py-4 font-mono text-gray-500 bg-gray-50/50">' + escapeHtml(a.password) + '</td>' +
+                        '<td class="px-6 py-4 text-right"><button type="button" onclick="handleDeleteAdmin(\'' + escapeHtml(a.email) + '\')" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg font-medium text-sm transition-colors cursor-pointer focus:outline-none">Hapus</button></td>' +
+                        '</tr>';
+                });
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="3" class="px-6 py-8 text-center text-red-500">Gagal mengambil data admin.</td></tr>';
+            }
+        }
+
+        async function handleAddAdmin() {
+            if (!ensureConnected()) return;
+            const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
+            const pass = document.getElementById('new-admin-password').value;
+            if (!email || !pass) return showNotification("Isi form dengan lengkap", true);
+
+            showNotification("Menyimpan admin...");
+            try {
+                const { data: existing } = await sb.from('users').select('email').eq('email', email).maybeSingle();
+                if (existing) return showNotification("Email sudah ada!", true);
+
+                const { error } = await sb.from('users').insert([{ email: email, password: pass, role: 'Admin' }]);
+                if (error) throw error;
+
+                showNotification("Admin berhasil ditambahkan");
+                document.getElementById('new-admin-email').value = '';
+                document.getElementById('new-admin-password').value = '';
+                loadAdmins();
+            } catch (e) {
+                showNotification("Gagal menambahkan admin: " + (e.message || e), true);
+            }
+        }
+
+        function handleDeleteAdmin(email) {
+            customConfirm(
+                "Hapus Admin?",
+                "Yakin ingin menghapus akses Admin untuk " + email + "?",
+                async function() {
+                    showNotification("Menghapus admin...");
+                    try {
+                        const { error } = await sb
+                            .from('users')
+                            .delete()
+                            .eq('email', email)
+                            .eq('role', 'Admin');
+                        if (error) throw error;
+                        showNotification("Admin berhasil dihapus");
+                        loadAdmins();
+                    } catch (e) {
+                        showNotification("Gagal menghapus admin: " + (e.message || e), true);
+                    }
+                },
+                true
+            );
+        }
+    </script>
 </body>
 </html>
