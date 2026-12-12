@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPMBOnline-SMPN 14 Baubau</title>
+    <title>SPMB SMPN 14 Baubau</title>
     <!-- Favicon (Ikon Tab Browser) - otomatis terganti oleh Logo Sekolah dari Supabase -->
     <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.png">
     <!-- Tailwind CSS -->
@@ -360,13 +360,13 @@
                     <div class="space-y-4">
                         <div>
                             <label class="block text-sm text-gray-700 mb-1 font-bold label-input">Email Baru</label>
-                            <input type="email" id="reg-email" class="w-full border-b-2 border-gray-300 py-2 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="email@gmail.com">
+                            <input type="email" id="reg-email" autocomplete="off" class="w-full border-b-2 border-gray-300 py-2 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="email@gmail.com">
                         </div>
                         <div>
                             <label class="block text-sm text-gray-700 mb-1 font-bold label-input">Password Baru</label>
                             <div class="relative">
-                                <input type="password" id="reg-password" class="w-full border-b-2 border-gray-300 py-2 pr-10 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="••••••••">
-                                <button type="button" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 hover:text-blue-600 focus:outline-none cursor-pointer">
+                                <input type="password" id="reg-password" autocomplete="new-password" class="w-full border-b-2 border-gray-300 py-2 pr-10 bg-transparent focus:outline-none focus:border-blue-500 transition-colors text-gray-800 font-medium" placeholder="••••••••">
+                                <button type="button" id="btn-toggle-reg-pass" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 hover:text-blue-600 focus:outline-none cursor-pointer">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                 </button>
                             </div>
@@ -1178,24 +1178,24 @@ WITH CHECK (bucket_id = 'spmb-uploads');`;
             document.getElementById('cp-new-password').value = "";
             document.getElementById('password-modal').classList.remove('hidden');
         }
-        function closePasswordModal() {
-            document.getElementById('password-modal').classList.add('hidden');
-        }
-
-        function togglePasswordVisibility(inputId, btnEl) {
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-
-            if (btnEl) {
-                btnEl.innerHTML = isHidden
-                    ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>'
-                    : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>';
+        function clearRegisterFields() {
+            const regEmail = document.getElementById('reg-email');
+            const regPass = document.getElementById('reg-password');
+            const toggleBtn = document.getElementById('btn-toggle-reg-pass');
+            if (regEmail) regEmail.value = '';
+            if (regPass) {
+                regPass.value = '';
+                regPass.type = 'password';
+            }
+            if (toggleBtn) {
+                toggleBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>';
             }
         }
 
         function switchView(viewId) {
+            if (viewId !== 'view-register') {
+                clearRegisterFields();
+            }
             ['view-login', 'view-admin-login', 'view-register', 'view-forgot-password', 'view-form', 'view-admin', 'view-superadmin'].forEach(function(id) {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
@@ -1305,8 +1305,9 @@ WITH CHECK (bucket_id = 'spmb-uploads');`;
                     if (error) throw error;
 
                     showNotification("Registrasi sukses. Silakan Login.");
-                    document.getElementById('login-email').value = email;
-                    document.getElementById('login-password').value = pass;
+                    clearRegisterFields();
+                    document.getElementById('login-email').value = '';
+                    document.getElementById('login-password').value = '';
                     switchView('view-login');
                 }
             } catch (e) {
