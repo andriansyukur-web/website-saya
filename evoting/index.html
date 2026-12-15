@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pemilu OSIS SMP Negeri 14 Baubau</title>
+  <title>E-Voting OSIS</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -183,15 +183,15 @@
       <div class="col-12 col-md-8 col-lg-5 d-flex justify-content-center">
         <div class="glass-card text-center">
 
-          <!-- FORM LOGIN PEMILIH -->
+<!-- FORM LOGIN PEMILIH -->
           <div id="voter-login-form">
             <h4 class="fw-bold mb-3" style="color: var(--navy);">Selamat Datang</h4>
             <div class="alert py-2 mb-3" style="background-color: rgba(19, 138, 138, 0.1); color: var(--teal); border-radius: 10px; font-size: 0.85rem; padding: 0.5rem;">
               Silakan login menggunakan <b>NISN</b> dan <b>PIN</b>.
             </div>
-            <input type="text" id="voter-nisn" class="form-control mb-2" placeholder="Masukkan NISN Pemilih" autocomplete="off" required>
+            <input type="text" id="voter-nisn" name="voter_nisn_field" class="form-control mb-2" placeholder="Masukkan NISN Pemilih" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" required>
             <div class="pin-input-wrapper mb-3">
-              <input type="password" id="voter-pin" class="form-control" placeholder="Masukkan PIN" autocomplete="off" required>
+              <input type="password" id="voter-pin" name="voter_pin_field" class="form-control" placeholder="Masukkan PIN" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" required>
               <button type="button" class="btn-toggle-pin" id="toggle-voter-pin" onclick="togglePinVisibility('voter-pin', this)" title="Tampilkan PIN">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
               </button>
@@ -208,9 +208,9 @@
             <div class="alert py-2 mb-3" style="background-color: rgba(213, 174, 87, 0.2); color: #8a6d2b; border-radius: 10px; font-size: 0.85rem; padding: 0.5rem;">
               Halaman Khusus Untuk <b>Admin/Panitia</b>.
             </div>
-            <input type="text" id="admin-user" class="form-control mb-2" placeholder="Masukkan Username Admin" autocomplete="off" required>
+            <input type="text" id="admin-user" name="admin_user_field" class="form-control mb-2" placeholder="Masukkan Username Admin" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" required>
             <div class="pin-input-wrapper mb-3">
-              <input type="password" id="admin-pin" class="form-control" placeholder="Masukkan PIN Admin" autocomplete="off" required>
+              <input type="password" id="admin-pin" name="admin_pin_field" class="form-control" placeholder="Masukkan PIN Admin" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" required>
               <button type="button" class="btn-toggle-pin" id="toggle-admin-pin" onclick="togglePinVisibility('admin-pin', this)" title="Tampilkan PIN">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
               </button>
@@ -624,11 +624,21 @@
       document.getElementById('admin-login-form').classList.toggle('d-none', type !== 'admin');
     }
 
-    // --- LOGIN ---
+   // --- LOGIN ---
     async function prosesLogin(type) {
-      const user = (type === 'admin' ? document.getElementById('admin-user').value : document.getElementById('voter-nisn').value).trim();
-      const pin = (type === 'admin' ? document.getElementById('admin-pin').value : document.getElementById('voter-pin').value).trim();
+      const userInput = document.getElementById(type === 'admin' ? 'admin-user' : 'voter-nisn');
+      const pinInput = document.getElementById(type === 'admin' ? 'admin-pin' : 'voter-pin');
+      const user = userInput.value.trim();
+      const pin = pinInput.value.trim();
       const btn = document.getElementById(type === 'admin' ? 'btnAdminLogin' : 'btnVoterLogin');
+
+      // Langsung bersihkan tulisan pada NISN/Username dan PIN setelah tombol ditekan
+      userInput.value = '';
+      pinInput.value = '';
+      resetPinVisibility(
+        type === 'admin' ? 'admin-pin' : 'voter-pin',
+        type === 'admin' ? 'toggle-admin-pin' : 'toggle-voter-pin'
+      );
 
       if (!user || !pin) {
         return Swal.fire('Perhatian', "Harap isi " + (type === 'admin' ? "Username" : "NISN") + " dan PIN!", 'warning');
@@ -670,17 +680,6 @@
         btn.innerText = type === 'admin' ? "LOGIN ADMIN" : "MASUK";
         Swal.fire('Error Sistem', err.message, 'error');
       }
-    }
-
-    function logout() {
-      activeVoterNISN = "";
-      activeUserRole = "";
-      ['voter-nisn', 'voter-pin', 'admin-user', 'admin-pin'].forEach(id => document.getElementById(id).value = '');
-      resetPinVisibility('voter-pin', 'toggle-voter-pin');
-      resetPinVisibility('admin-pin', 'toggle-admin-pin');
-      document.getElementById('btnLogout').classList.add('d-none');
-      toggleLogin('voter');
-      showSection('sec-login');
     }
 
     // --- TAB NAVIGASI ---
