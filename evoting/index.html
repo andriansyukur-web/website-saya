@@ -35,7 +35,7 @@
     .text-gold { color: var(--gold); }
     .border-navy { border-color: var(--navy) !important; }
 
-.navbar {
+    .navbar {
       height: 56px;
     }
 
@@ -529,9 +529,9 @@
         </div>
 
         <div class="card shadow-sm border-navy col-md-8 mb-4">
-          <div class="card-header bg-navy">Kunci Tambah Kandidat</div>
+          <div class="card-header bg-navy">Kunci Tambah &amp; Hapus Kandidat</div>
           <div class="card-body">
-            <p class="small text-muted mb-3">Kunci fitur ini untuk mencegah Panitia (Admin) menambahkan kandidat baru.</p>
+            <p class="small text-muted mb-3">Kunci fitur ini untuk mencegah Panitia (Admin) menambahkan maupun menghapus kandidat.</p>
             <div class="form-check form-switch mb-3" style="font-size: 1.1rem;">
               <input class="form-check-input" type="checkbox" id="switchKunciKandidat" onchange="toggleKunciKandidat()">
               <label class="form-check-label fw-bold" for="switchKunciKandidat" id="labelKunciKandidat">Status: Memuat...</label>
@@ -618,7 +618,7 @@
 
       <div id="atur-kandidat" class="admin-tab d-none">
         <div id="alertKandidatTerkunci" class="alert alert-warning fw-bold d-none shadow-sm border-0 border-start border-4 border-warning">
-          &#9888; Waktu Pendaftaran Kandidat/Calon Ketua OSIS Telah Berakhir.
+          &#9888; Waktu Pendaftaran &amp; Perubahan Kandidat Ketua OSIS Telah Berakhir.
         </div>
 
         <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden" id="cardTambahKandidat">
@@ -847,6 +847,10 @@
 
       if (id === 'tab-pemilih-super') loadPemilihSuper();
       if (id === 'tab-admin') loadDataAdmins();
+      if (id === 'tab-pengaturan') {
+        document.getElementById('switchKunciKandidat').checked = statusKunciKandidat;
+        document.getElementById('labelKunciKandidat').innerText = statusKunciKandidat ? "Status: TERKUNCI" : "Status: TERBUKA";
+      }
     }
 
     function switchAdminTab(id, ev) {
@@ -867,12 +871,7 @@
       document.getElementById(id).classList.remove('d-none');
       if (ev && ev.target) ev.target.classList.add('active');
 
-      if (id === 'atur-kandidat') {
-        const locked = statusKunciKandidat && activeUserRole !== 'superadmin';
-        document.getElementById('cardTambahKandidat').classList.toggle('d-none', locked);
-        document.getElementById('alertKandidatTerkunci').classList.toggle('d-none', !locked);
-        loadKandidatAdmin();
-      }
+      if (id === 'atur-kandidat') loadKandidatAdmin();
       if (id === 'hasil-suara') loadHasil();
       if (id === 'data-pemilih') loadPemilih();
     }
@@ -1275,7 +1274,7 @@
       await updateSetting('KunciKandidat', isLocked ? 'true' : 'false');
       statusKunciKandidat = isLocked;
       document.getElementById('labelKunciKandidat').innerText = isLocked ? "Status: TERKUNCI" : "Status: TERBUKA";
-      Swal.fire('Berhasil', 'Status penambahan kandidat diperbarui!', 'success');
+      Swal.fire('Berhasil', 'Status kunci tambah & hapus kandidat diperbarui!', 'success');
     }
 
     async function simpanWaktuBuka() {
@@ -1398,6 +1397,21 @@
     }
 
     async function loadKandidatAdmin() {
+      // Ambil status kunci terbaru dari Supabase agar langsung sinkron tanpa perlu reload
+      const { data: settingData } = await sb
+        .from('pengaturan')
+        .select('nilai')
+        .eq('kunci', 'KunciKandidat')
+        .maybeSingle();
+
+      if (settingData) {
+        statusKunciKandidat = settingData.nilai === 'true';
+      }
+
+      const locked = statusKunciKandidat && activeUserRole !== 'superadmin';
+      document.getElementById('cardTambahKandidat').classList.toggle('d-none', locked);
+      document.getElementById('alertKandidatTerkunci').classList.toggle('d-none', !locked);
+
       const { data } = await sb.from('kandidat').select('*').order('created_at');
       let html = "";
       if (!data || data.length === 0) {
@@ -1405,6 +1419,11 @@
       } else {
         data.forEach((k, idx) => {
           const nomorUrut = String(idx + 1).padStart(2, '0');
+          // Sembunyikan tombol Hapus jika kunci kandidat sedang aktif
+          const tombolHapus = locked
+            ? ''
+            : `<button class="btn btn-sm btn-outline-danger rounded-3 px-3 fw-semibold" onclick="hapusKandidat('${escapeJsString(k.id)}')">Hapus</button>`;
+
           html += `
             <div class="col-md-6">
               <div class="admin-kandidat-card">
@@ -1416,7 +1435,7 @@
                       <div class="text-navy fw-bold text-truncate">${escapeHtml(k.nama)}</div>
                     </div>
                   </div>
-                  <button class="btn btn-sm btn-outline-danger rounded-3 px-3 fw-semibold" onclick="hapusKandidat('${escapeJsString(k.id)}')">Hapus</button>
+                  ${tombolHapus}
                 </div>
               </div>
             </div>`;
@@ -1426,6 +1445,10 @@
     }
 
     async function tambahKandidat() {
+      if (statusKunciKandidat && activeUserRole !== 'superadmin') {
+        return Swal.fire('Terkunci', 'Fitur kelola kandidat sedang dikunci oleh Super Admin.', 'warning');
+      }
+
       const nama = document.getElementById('kNama').value.trim();
       const visi = document.getElementById('kVisi').value.trim();
       const misi = document.getElementById('kMisi').value.trim();
@@ -1465,6 +1488,9 @@
     }
 
     async function hapusKandidat(id) {
+      if (statusKunciKandidat && activeUserRole !== 'superadmin') {
+        return Swal.fire('Terkunci', 'Fitur kelola kandidat sedang dikunci oleh Super Admin.', 'warning');
+      }
       const res = await Swal.fire({ title: 'Hapus Kandidat?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33' });
       if (res.isConfirmed) {
         await sb.from('kandidat').delete().eq('id', id);
