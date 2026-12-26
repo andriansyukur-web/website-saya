@@ -28,6 +28,7 @@
       background-color: var(--bg-page);
       font-family: 'Segoe UI', system-ui, -apple-system, Tahoma, Geneva, Verdana, sans-serif;
       color: var(--text-dark);
+      margin: 0;
     }
 
     .bg-navy { background-color: var(--navy); color: white; }
@@ -98,69 +99,353 @@
     .btn-teal { background-color: var(--teal); color: white; border: none; }
     .btn-teal:hover { background-color: var(--teal-dark); color: white; }
 
-    .voter-hero { text-align: center; max-width: 720px; margin: 0 auto 2.5rem auto; padding: 1rem 0.5rem; }
-    .voter-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background-color: var(--gold-soft); color: #8a6a1f; font-weight: 700;
-      font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
-      padding: 6px 14px; border-radius: 999px; margin-bottom: 0.8rem;
+    /* ============================================================
+       HALAMAN PEMILIH: 1 LAYAR UTUH TANPA SCROLL (BERAPAPUN KANDIDAT)
+       ============================================================ */
+    body.voter-fullscreen {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
-    .voter-title { font-weight: 800; color: var(--navy); letter-spacing: -0.02em; margin-bottom: 0.5rem; }
-    .voter-subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 0; }
+
+    body.voter-fullscreen .navbar {
+      flex-shrink: 0;
+      height: 48px;
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
+
+    body.voter-fullscreen > #mainContainer {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 !important;
+      padding: 8px 16px 12px 16px !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    body.voter-fullscreen #sec-voter.active-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .voter-hero {
+      flex-shrink: 0;
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto 8px auto;
+      padding: 0 0.5rem;
+    }
+
+    .voter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--gold-soft);
+      color: #8a6a1f;
+      font-weight: 700;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .voter-title {
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      font-size: clamp(1rem, 2.2vh, 1.45rem);
+      margin-bottom: 2px;
+    }
+
+    .voter-subtitle {
+      color: var(--text-muted);
+      font-size: clamp(0.72rem, 1.4vh, 0.85rem);
+      margin-bottom: 0;
+    }
+
+    /* Grid Dinamis Kandidat */
+    .kandidat-grid {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr));
+      grid-template-rows: repeat(var(--grid-rows, 1), minmax(0, 1fr));
+      gap: var(--grid-gap, 14px);
+      overflow: hidden;
+    }
+
+    .kandidat-cell {
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+    }
 
     .card-kandidat {
-      border: 1px solid rgba(16, 36, 58, 0.08); border-radius: 20px; overflow: hidden;
-      background: #ffffff; box-shadow: 0 10px 28px rgba(16, 36, 58, 0.08);
-      transition: transform 0.28s ease, box-shadow 0.28s ease; display: flex; flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid rgba(16, 36, 58, 0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 8px 22px rgba(16, 36, 58, 0.08);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      display: flex;
+      flex-direction: column;
     }
-    .card-kandidat:hover { transform: translateY(-6px); box-shadow: 0 18px 38px rgba(16, 36, 58, 0.14); }
-    .kandidat-photo-frame {
-      position: relative; width: 100%; height: 280px; overflow: hidden;
-      background: linear-gradient(135deg, #0f2033, #1b3a5c);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .kandidat-photo-backdrop {
-      position: absolute; inset: -16px; background-size: cover; background-position: center;
-      filter: blur(18px) brightness(0.65); transform: scale(1.1); z-index: 1;
-    }
-    .kandidat-img { position: relative; z-index: 2; transition: transform 0.35s ease; }
-    .kandidat-photo-frame.orientation-landscape { height: 240px; }
-    .kandidat-photo-frame.orientation-landscape .kandidat-img { width: 100%; height: 100%; object-fit: cover; }
-    .kandidat-photo-frame.orientation-portrait { height: 320px; padding: 12px; }
-    .kandidat-photo-frame.orientation-portrait .kandidat-img {
-      max-width: 100%; max-height: 100%; width: auto; height: 100%;
-      object-fit: contain; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-    .card-kandidat:hover .kandidat-img { transform: scale(1.03); }
-    .kandidat-number-badge {
-      position: absolute; top: 14px; left: 14px; z-index: 3;
-      background: rgba(16, 36, 58, 0.88); color: var(--gold); font-weight: 800;
-      font-size: 0.82rem; letter-spacing: 0.06em; padding: 6px 12px;
-      border-radius: 999px; border: 1px solid rgba(213, 174, 87, 0.5); backdrop-filter: blur(6px);
-    }
-    .kandidat-orient-pill {
-      position: absolute; bottom: 12px; right: 12px; z-index: 3;
-      background: rgba(16, 36, 58, 0.72); color: #e2e8f0; font-size: 0.7rem;
-      font-weight: 600; padding: 4px 10px; border-radius: 999px; backdrop-filter: blur(4px);
-    }
-    .kandidat-body { padding: 1.4rem; display: flex; flex-direction: column; flex: 1; }
-    .kandidat-name { font-weight: 800; color: var(--navy); text-align: center; margin-bottom: 0.6rem; font-size: 1.25rem; }
-    .kandidat-divider {
-      width: 48px; height: 3px; background: linear-gradient(90deg, var(--teal), var(--gold));
-      border-radius: 999px; margin: 0 auto 1.1rem auto;
-    }
-    .vm-box { background: #f8fafc; border-left: 3px solid var(--teal); border-radius: 10px; padding: 0.75rem 0.9rem; margin-bottom: 0.85rem; }
-    .vm-box.misi-box { border-left-color: var(--gold); flex: 1; }
-    .vm-label { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--navy); margin-bottom: 0.35rem; }
-    .vm-text { font-size: 0.88rem; color: var(--text-muted); white-space: pre-line; margin-bottom: 0; line-height: 1.5; }
-    .btn-vote-modern {
-      margin-top: 1rem; width: 100%; border: none; border-radius: 12px; padding: 12px 16px;
-      background: linear-gradient(135deg, var(--navy), var(--teal)); color: #ffffff;
-      font-weight: 700; letter-spacing: 0.04em; display: inline-flex; align-items: center;
-      justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn-vote-modern:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(19, 138, 138, 0.35); filter: brightness(1.06); }
 
+    .card-kandidat:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(16, 36, 58, 0.14);
+    }
+
+    .kandidat-photo-frame {
+      position: relative;
+      width: 100%;
+      flex: 0 1 42%;
+      min-height: 64px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f2033, #1b3a5c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .kandidat-photo-backdrop {
+      position: absolute;
+      inset: -16px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(16px) brightness(0.65);
+      transform: scale(1.1);
+      z-index: 1;
+    }
+
+    .kandidat-img {
+      position: relative;
+      z-index: 2;
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      transition: transform 0.3s ease;
+    }
+
+    .card-kandidat:hover .kandidat-img {
+      transform: scale(1.03);
+    }
+
+    .kandidat-number-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      background: rgba(16, 36, 58, 0.88);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(213, 174, 87, 0.5);
+      backdrop-filter: blur(6px);
+    }
+
+    .kandidat-body {
+      padding: 10px 12px;
+      flex: 1 1 58%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .kandidat-name {
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+      margin-bottom: 4px;
+      font-size: 1.05rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kandidat-divider {
+      width: 40px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      border-radius: 999px;
+      margin: 0 auto 8px auto;
+      flex-shrink: 0;
+    }
+
+    .vm-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .vm-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--teal);
+      border-radius: 8px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .vm-box.visi-box {
+      flex: 0 1 auto;
+      max-height: 36%;
+    }
+
+    .vm-box.misi-box {
+      border-left-color: var(--gold);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .vm-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      margin-bottom: 2px;
+      flex-shrink: 0;
+    }
+
+    .vm-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: pre-line;
+      margin-bottom: 0;
+      line-height: 1.35;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .kandidat-actions {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-detail-vm {
+      width: 100%;
+      border: 1px solid rgba(19, 138, 138, 0.35);
+      background: rgba(19, 138, 138, 0.07);
+      color: var(--teal-dark);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-detail-vm:hover {
+      background: rgba(19, 138, 138, 0.16);
+    }
+
+    .btn-vote-modern {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-vote-modern:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(19, 138, 138, 0.32);
+      filter: brightness(1.06);
+    }
+
+    /* Mode Kepadatan: Normal (1-3 kandidat, ruang lega) */
+    .kandidat-grid.grid-normal .btn-detail-vm {
+      display: none;
+    }
+
+    /* Mode Kepadatan: Compact (4-8 kandidat / 2 baris) */
+    .kandidat-grid.grid-compact .card-kandidat { border-radius: 13px; }
+    .kandidat-grid.grid-compact .kandidat-photo-frame { flex: 0 1 38%; padding: 4px; min-height: 58px; }
+    .kandidat-grid.grid-compact .kandidat-number-badge { top: 6px; left: 6px; font-size: 0.66rem; padding: 2px 7px; }
+    .kandidat-grid.grid-compact .kandidat-body { padding: 7px 9px; }
+    .kandidat-grid.grid-compact .kandidat-name { font-size: 0.92rem; margin-bottom: 3px; }
+    .kandidat-grid.grid-compact .kandidat-divider { width: 32px; height: 2px; margin-bottom: 5px; }
+    .kandidat-grid.grid-compact .vm-box { padding: 4px 7px; }
+    .kandidat-grid.grid-compact .vm-label { font-size: 0.64rem; margin-bottom: 1px; }
+    .kandidat-grid.grid-compact .vm-text { font-size: 0.72rem; line-height: 1.25; }
+    .kandidat-grid.grid-compact .kandidat-actions { margin-top: 6px; gap: 4px; }
+    .kandidat-grid.grid-compact .btn-vote-modern { padding: 7px 8px; font-size: 0.78rem; border-radius: 8px; }
+
+    /* Mode Kepadatan: Ultra (9+ kandidat atau layar sangat kecil/sempit) */
+    .kandidat-grid.grid-ultra .card-kandidat { border-radius: 11px; }
+    .kandidat-grid.grid-ultra .kandidat-photo-frame { flex: 1 1 auto; min-height: 48px; padding: 4px; }
+    .kandidat-grid.grid-ultra .kandidat-number-badge { top: 5px; left: 5px; font-size: 0.62rem; padding: 2px 6px; }
+    .kandidat-grid.grid-ultra .kandidat-body { flex: 0 0 auto; padding: 6px 8px; }
+    .kandidat-grid.grid-ultra .kandidat-name { font-size: 0.84rem; margin-bottom: 4px; }
+    .kandidat-grid.grid-ultra .kandidat-divider,
+    .kandidat-grid.grid-ultra .vm-wrapper { display: none; }
+    .kandidat-grid.grid-ultra .kandidat-actions { margin-top: 2px; gap: 4px; }
+    .kandidat-grid.grid-ultra .btn-detail-vm { display: block; padding: 3px 6px; font-size: 0.68rem; }
+    .kandidat-grid.grid-ultra .btn-vote-modern { padding: 6px 6px; font-size: 0.74rem; border-radius: 7px; }
+
+    @media (max-width: 767.98px) {
+      body.voter-fullscreen > #mainContainer {
+        padding: 6px 10px 8px 10px !important;
+      }
+      .voter-subtitle {
+        display: none;
+      }
+    }
+
+    /* Gaya Panel Admin */
     .admin-upload-preview { display: none; text-align: center; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 1rem; }
     .admin-upload-preview img { max-height: 200px; max-width: 100%; border-radius: 10px; object-fit: contain; }
     .admin-kandidat-card { background: #ffffff; border: 1px solid rgba(16, 36, 58, 0.1); border-left: 4px solid var(--gold); border-radius: 14px; padding: 12px 14px; box-shadow: 0 4px 12px rgba(16, 36, 58, 0.05); }
@@ -172,142 +457,6 @@
     .pemilih-pagination .page-link { color: var(--navy); border-color: rgba(16, 36, 58, 0.15); cursor: pointer; }
     .pemilih-pagination .page-item.active .page-link { background-color: var(--teal); border-color: var(--teal); color: #ffffff; font-weight: 700; }
     .pemilih-pagination .page-item.disabled .page-link { color: #94a3b8; cursor: not-allowed; }
-
-    /* Tampilan 1 Layar Penuh (Tanpa Scroll) untuk Halaman Pemilih di Laptop/PC */
-    @media (min-width: 768px) {
-      body.voter-fullscreen {
-        height: 100vh;
-        height: 100dvh;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-      }
-      body.voter-fullscreen .navbar {
-        flex-shrink: 0;
-        padding-top: 0.35rem;
-        padding-bottom: 0.35rem;
-      }
-      body.voter-fullscreen > #mainContainer {
-        flex: 1;
-        min-height: 0;
-        max-width: 1320px;
-        margin-top: 0 !important;
-        padding-top: 0.5rem !important;
-        padding-bottom: 0.75rem !important;
-        display: flex;
-        flex-direction: column;
-      }
-      body.voter-fullscreen #sec-voter.active-section {
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-      }
-      body.voter-fullscreen .voter-hero {
-        flex-shrink: 0;
-        margin: 0 auto 0.5rem auto;
-        padding: 0.1rem 0.5rem;
-        max-width: 900px;
-      }
-      body.voter-fullscreen .voter-badge {
-        font-size: 0.68rem;
-        padding: 3px 10px;
-        margin-bottom: 0.25rem;
-      }
-      body.voter-fullscreen .voter-title {
-        font-size: 1.35rem;
-        margin-bottom: 0.15rem;
-      }
-      body.voter-fullscreen .voter-subtitle {
-        font-size: 0.82rem;
-      }
-      body.voter-fullscreen #kandidat-container {
-        flex: 1;
-        min-height: 0;
-        align-items: stretch;
-        --bs-gutter-y: 0.75rem;
-        --bs-gutter-x: 1.25rem;
-      }
-      body.voter-fullscreen #kandidat-container > div {
-        max-height: 100%;
-      }
-      body.voter-fullscreen .card-kandidat {
-        height: 100%;
-        max-height: 100%;
-        border-radius: 16px;
-      }
-      body.voter-fullscreen .card-kandidat:hover {
-        transform: translateY(-2px);
-      }
-      body.voter-fullscreen .kandidat-photo-frame,
-      body.voter-fullscreen .kandidat-photo-frame.orientation-landscape,
-      body.voter-fullscreen .kandidat-photo-frame.orientation-portrait {
-        height: clamp(145px, 27vh, 215px) !important;
-        flex-shrink: 0;
-        padding: 6px;
-      }
-      body.voter-fullscreen .kandidat-photo-frame .kandidat-img {
-        width: auto;
-        height: 100%;
-        max-width: 100%;
-        object-fit: contain;
-        border-radius: 8px;
-      }
-      body.voter-fullscreen .kandidat-orient-pill {
-        display: none;
-      }
-      body.voter-fullscreen .kandidat-body {
-        padding: 0.75rem 1rem;
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      body.voter-fullscreen .kandidat-name {
-        font-size: 1.05rem;
-        margin-bottom: 0.3rem;
-        flex-shrink: 0;
-      }
-      body.voter-fullscreen .kandidat-divider {
-        margin: 0 auto 0.5rem auto;
-        flex-shrink: 0;
-      }
-      body.voter-fullscreen .vm-box {
-        padding: 0.45rem 0.7rem;
-        margin-bottom: 0.45rem;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-      }
-      body.voter-fullscreen .vm-box:not(.misi-box) {
-        flex: 0 1 auto;
-        max-height: 28%;
-      }
-      body.voter-fullscreen .vm-box.misi-box {
-        flex: 1 1 auto;
-        min-height: 0;
-      }
-      body.voter-fullscreen .vm-label {
-        font-size: 0.7rem;
-        margin-bottom: 0.15rem;
-        flex-shrink: 0;
-      }
-      body.voter-fullscreen .vm-text {
-        font-size: 0.8rem;
-        line-height: 1.35;
-        overflow-y: auto;
-        flex: 1;
-        min-height: 0;
-      }
-      body.voter-fullscreen .btn-vote-modern {
-        margin-top: 0.45rem;
-        padding: 9px 14px;
-        font-size: 0.88rem;
-        border-radius: 10px;
-        flex-shrink: 0;
-      }
-    }
   </style>
 </head>
 <body>
@@ -378,7 +527,7 @@
         <h2 class="voter-title">Daftar Kandidat Ketua OSIS</h2>
         <p class="voter-subtitle">Pelajari visi dan misi setiap kandidat dengan saksama, lalu tentukan pilihan terbaik Anda.</p>
       </div>
-      <div class="row g-4 justify-content-center" id="kandidat-container"></div>
+      <div class="kandidat-grid grid-normal" id="kandidat-container"></div>
     </div>
 
     <!-- HALAMAN SUPER ADMIN -->
@@ -679,6 +828,7 @@
     let waktuBukaHasil = "";
     let statusKunciKandidat = false;
     let myChart = null;
+    let globalDataKandidatVoter = [];
 
     // State Data Pemilih (Admin & Super Admin)
     let globalDataPemilih = [];
@@ -692,6 +842,11 @@
     const ICON_EYE_CLOSED = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
 
     window.addEventListener('DOMContentLoaded', loadInitialSettings);
+    window.addEventListener('resize', () => {
+      if (document.body.classList.contains('voter-fullscreen')) {
+        aturLayoutKandidat(globalDataKandidatVoter.length);
+      }
+    });
 
     // Konversi otomatis link Google Drive / ID Drive ke URL gambar langsung
     function formatBackgroundUrl(rawUrl) {
@@ -830,6 +985,7 @@
     function logout() {
       activeVoterNISN = "";
       activeUserRole = "";
+      globalDataKandidatVoter = [];
       ['voter-nisn', 'voter-pin', 'admin-user', 'admin-pin'].forEach(id => document.getElementById(id).value = '');
       resetPinVisibility('voter-pin', 'toggle-voter-pin');
       resetPinVisibility('admin-pin', 'toggle-admin-pin');
@@ -1310,18 +1466,116 @@
       });
     }
 
-    // --- KANDIDAT & VOTING ---
-    function sesuaikanBingkaiFoto(imgEl, frameId, pillId) {
-      const frame = document.getElementById(frameId);
-      const pill = document.getElementById(pillId);
-      if (!frame || !imgEl) return;
-      frame.classList.remove('orientation-landscape', 'orientation-portrait');
-      if (imgEl.naturalHeight > imgEl.naturalWidth) {
-        frame.classList.add('orientation-portrait');
-        if (pill) pill.textContent = 'Portrait';
+    // --- KANDIDAT & VOTING (AUTO-FIT 1 LAYAR UTUH) ---
+    function aturLayoutKandidat(jumlah) {
+      const container = document.getElementById('kandidat-container');
+      const secVoter = document.getElementById('sec-voter');
+      if (!container || !secVoter || !secVoter.classList.contains('active-section')) return;
+
+      if (!jumlah || jumlah <= 0) {
+        container.style.setProperty('--grid-cols', 1);
+        container.style.setProperty('--grid-rows', 1);
+        container.style.maxWidth = '100%';
+        container.style.margin = '0';
+        return;
+      }
+
+      // Batasi lebar maksimum agar 1-3 kandidat tetap proporsional di tengah layar lebar
+      if (window.innerWidth >= 768) {
+        if (jumlah === 1) {
+          container.style.maxWidth = '460px';
+          container.style.margin = '0 auto';
+        } else if (jumlah === 2) {
+          container.style.maxWidth = '880px';
+          container.style.margin = '0 auto';
+        } else if (jumlah === 3) {
+          container.style.maxWidth = '1260px';
+          container.style.margin = '0 auto';
+        } else {
+          container.style.maxWidth = '100%';
+          container.style.margin = '0';
+        }
       } else {
-        frame.classList.add('orientation-landscape');
-        if (pill) pill.textContent = 'Landscape';
+        container.style.maxWidth = '100%';
+        container.style.margin = '0';
+      }
+
+      const rect = container.getBoundingClientRect();
+      const width = rect.width || (window.innerWidth - 32);
+      const height = rect.height || (window.innerHeight - 130);
+
+      let cols = 1;
+      let rows = 1;
+
+      if (window.innerWidth >= 768) {
+        // Layar Laptop / PC / Tablet Landscape
+        if (jumlah <= 4) {
+          cols = jumlah;
+          rows = 1;
+        } else if (jumlah === 5 && width >= 1120) {
+          cols = 5;
+          rows = 1;
+        } else {
+          let bestScore = Infinity;
+          const idealRatio = 0.85;
+          for (let c = 2; c <= jumlah; c++) {
+            const r = Math.ceil(jumlah / c);
+            const cellW = width / c;
+            const cellH = height / r;
+            const ratio = cellW / Math.max(cellH, 1);
+            const emptySlots = (c * r) - jumlah;
+            const narrowPenalty = cellW < 155 ? (155 - cellW) * 0.06 : 0;
+            const shortPenalty = cellH < 145 ? (145 - cellH) * 0.06 : 0;
+            const score = Math.abs(Math.log(ratio / idealRatio)) + (emptySlots * 0.12) + narrowPenalty + shortPenalty;
+            if (score < bestScore) {
+              bestScore = score;
+              cols = c;
+              rows = r;
+            }
+          }
+        }
+      } else {
+        // Layar HP / Tablet Portrait
+        if (jumlah === 1) {
+          cols = 1;
+          rows = 1;
+        } else if (jumlah === 2) {
+          cols = 1;
+          rows = 2;
+        } else {
+          let bestScore = Infinity;
+          const idealRatio = 0.72;
+          for (let c = 1; c <= Math.min(jumlah, 4); c++) {
+            const r = Math.ceil(jumlah / c);
+            const cellW = width / c;
+            const cellH = height / r;
+            const ratio = cellW / Math.max(cellH, 1);
+            const emptySlots = (c * r) - jumlah;
+            const score = Math.abs(Math.log(ratio / idealRatio)) + (emptySlots * 0.14);
+            if (score < bestScore) {
+              bestScore = score;
+              cols = c;
+              rows = r;
+            }
+          }
+        }
+      }
+
+      const cellW = width / cols;
+      const cellH = height / rows;
+      const gap = (rows >= 3 || cols >= 5 || window.innerWidth < 768) ? '8px' : (rows === 2 ? '12px' : '18px');
+
+      container.style.setProperty('--grid-cols', cols);
+      container.style.setProperty('--grid-rows', rows);
+      container.style.setProperty('--grid-gap', gap);
+
+      container.classList.remove('grid-normal', 'grid-compact', 'grid-ultra');
+      if (cellH < 255 || cellW < 185 || rows >= 3) {
+        container.classList.add('grid-ultra');
+      } else if (cellH < 400 || rows === 2 || cols >= 4) {
+        container.classList.add('grid-compact');
+      } else {
+        container.classList.add('grid-normal');
       }
     }
 
@@ -1344,35 +1598,75 @@
 
     async function loadKandidatVoter() {
       const { data } = await sb.from('kandidat').select('*').order('created_at');
+      globalDataKandidatVoter = data || [];
       let html = "";
-      if (!data || data.length === 0) {
-        html = `<div class="col-12 text-center py-5"><p class="text-muted">Belum ada kandidat yang terdaftar.</p></div>`;
+
+      if (globalDataKandidatVoter.length === 0) {
+        html = `<div class="d-flex align-items-center justify-content-center h-100"><p class="text-muted mb-0">Belum ada kandidat yang terdaftar.</p></div>`;
       } else {
-        data.forEach((k, idx) => {
+        globalDataKandidatVoter.forEach((k, idx) => {
           const nomorUrut = String(idx + 1).padStart(2, '0');
-          const frameId = `frame-kandidat-${idx}`;
-          const pillId = `pill-kandidat-${idx}`;
           html += `
-            <div class="col-12 col-md-6 col-lg-4 d-flex">
-              <div class="card card-kandidat w-100">
-                <div class="kandidat-photo-frame orientation-landscape" id="${frameId}">
+            <div class="kandidat-cell">
+              <div class="card-kandidat">
+                <div class="kandidat-photo-frame">
                   <div class="kandidat-photo-backdrop" style="background-image: url('${escapeHtml(k.foto_url)}');"></div>
                   <span class="kandidat-number-badge">NO. ${nomorUrut}</span>
-                  <span class="kandidat-orient-pill" id="${pillId}">Memuat...</span>
-                  <img src="${escapeHtml(k.foto_url)}" class="kandidat-img" alt="Foto ${escapeHtml(k.nama)}" onload="sesuaikanBingkaiFoto(this, '${frameId}', '${pillId}')">
+                  <img src="${escapeHtml(k.foto_url)}" class="kandidat-img" alt="Foto ${escapeHtml(k.nama)}">
                 </div>
                 <div class="kandidat-body">
-                  <h4 class="kandidat-name">${escapeHtml(k.nama)}</h4>
+                  <h4 class="kandidat-name" title="${escapeHtml(k.nama)}">${escapeHtml(k.nama)}</h4>
                   <div class="kandidat-divider"></div>
-                  <div class="vm-box"><div class="vm-label">Visi</div><p class="vm-text">${escapeHtml(k.visi || '-')}</p></div>
-                  <div class="vm-box misi-box"><div class="vm-label">Misi</div><p class="vm-text">${escapeHtml(k.misi || '-')}</p></div>
-                  <button type="button" class="btn-vote-modern" onclick="voteKandidat('${escapeJsString(k.id)}', '${escapeJsString(k.nama)}')">PILIH ${escapeHtml(k.nama)}</button>
+                  <div class="vm-wrapper">
+                    <div class="vm-box visi-box"><div class="vm-label">Visi</div><p class="vm-text">${escapeHtml(k.visi || '-')}</p></div>
+                    <div class="vm-box misi-box"><div class="vm-label">Misi</div><p class="vm-text">${escapeHtml(k.misi || '-')}</p></div>
+                  </div>
+                  <div class="kandidat-actions">
+                    <button type="button" class="btn-detail-vm" onclick="lihatDetailKandidat(${idx})">Detail Visi &amp; Misi</button>
+                    <button type="button" class="btn-vote-modern" onclick="voteKandidat('${escapeJsString(k.id)}', '${escapeJsString(k.nama)}')">PILIH ${escapeHtml(k.nama)}</button>
+                  </div>
                 </div>
               </div>
             </div>`;
         });
       }
+
       document.getElementById('kandidat-container').innerHTML = html;
+      requestAnimationFrame(() => aturLayoutKandidat(globalDataKandidatVoter.length));
+    }
+
+    function lihatDetailKandidat(idx) {
+      const k = globalDataKandidatVoter[idx];
+      if (!k) return;
+      const nomorUrut = String(idx + 1).padStart(2, '0');
+      Swal.fire({
+        title: `No. ${nomorUrut} - ${escapeHtml(k.nama)}`,
+        html: `
+          <div class="text-start">
+            <div class="text-center mb-3">
+              <img src="${escapeHtml(k.foto_url)}" alt="${escapeHtml(k.nama)}" style="max-height: 220px; max-width: 100%; border-radius: 12px; object-fit: contain; box-shadow: 0 6px 18px rgba(0,0,0,0.15);">
+            </div>
+            <div class="vm-box mb-2" style="max-height: none;">
+              <div class="vm-label">Visi</div>
+              <p class="vm-text" style="font-size: 0.9rem;">${escapeHtml(k.visi || '-')}</p>
+            </div>
+            <div class="vm-box misi-box mb-0">
+              <div class="vm-label">Misi</div>
+              <p class="vm-text" style="font-size: 0.9rem;">${escapeHtml(k.misi || '-')}</p>
+            </div>
+          </div>
+        `,
+        width: 560,
+        showCancelButton: true,
+        confirmButtonColor: '#138A8A',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: `PILIH ${escapeHtml(k.nama)}`,
+        cancelButtonText: 'Tutup'
+      }).then((res) => {
+        if (res.isConfirmed) {
+          voteKandidat(k.id, k.nama);
+        }
+      });
     }
 
     function voteKandidat(id, nama) {
@@ -1397,7 +1691,6 @@
     }
 
     async function loadKandidatAdmin() {
-      // Ambil status kunci terbaru dari Supabase agar langsung sinkron tanpa perlu reload
       const { data: settingData } = await sb
         .from('pengaturan')
         .select('nilai')
@@ -1419,7 +1712,6 @@
       } else {
         data.forEach((k, idx) => {
           const nomorUrut = String(idx + 1).padStart(2, '0');
-          // Sembunyikan tombol Hapus jika kunci kandidat sedang aktif
           const tombolHapus = locked
             ? ''
             : `<button class="btn btn-sm btn-outline-danger rounded-3 px-3 fw-semibold" onclick="hapusKandidat('${escapeJsString(k.id)}')">Hapus</button>`;
